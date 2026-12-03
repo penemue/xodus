@@ -1,9 +1,7 @@
-import java.time.Year
-
 plugins {
     `java-library`
     id("org.jetbrains.kotlin.jvm")
-    id("com.github.hierynomus.license")
+    id("com.diffplug.spotless")
 }
 
 val libs = versionCatalogs.named("libs")
@@ -26,15 +24,16 @@ tasks.withType<JavaCompile>().configureEach {
     options.release = javaVersion
 }
 
-license {
-    header = rootProject.file("license/copyright.ftl")
-    strictCheck = true
-    ext["inceptionYear"] = 2010
-    ext["year"] = Year.now().value
-    ext["owner"] = "JetBrains s.r.o."
-    include("**/*.kt")
-    include("**/*.java")
-    mapping("kt", "JAVADOC_STYLE")
+spotless {
+    val licenseHeader = rootProject.file("license-header.txt")
+    kotlin {
+        target("src/**/*.kt")
+        licenseHeaderFile(licenseHeader)
+    }
+    java {
+        target("src/**/*.java")
+        licenseHeaderFile(licenseHeader)
+    }
 }
 
 dependencies {

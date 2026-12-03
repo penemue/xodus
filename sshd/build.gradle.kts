@@ -10,7 +10,12 @@ dependencies {
     implementation(libs.rhino.tools)
 }
 
-// add license header to JavaScript files as well
-license {
-    include("**/*.js")
+spotless {
+    format("javascript") {
+        target("src/**/*.js")
+        licenseHeader(
+            rootProject.file("license-header.txt").readText().replaceFirst("/**", "/*"),
+            "(var |function |println|/\\*\\*)",
+        )
+    }
 }

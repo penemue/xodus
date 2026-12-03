@@ -31,11 +31,12 @@ publishing {
             pom {
                 name = "Xodus"
                 description = "Xodus is pure Java transactional schema-less embedded database"
-                url = "https://github.com/JetBrains/xodus"
+                url = "https://github.com/penemue/xodus"
+                inceptionYear = "2010"
                 scm {
-                    url = "https://github.com/JetBrains/xodus"
-                    connection = "scm:git:https://github.com/JetBrains/xodus.git"
-                    developerConnection = "scm:git:https://github.com/JetBrains/xodus.git"
+                    url = "https://github.com/penemue/xodus"
+                    connection = "scm:git:https://github.com/penemue/xodus.git"
+                    developerConnection = "scm:git:https://github.com/penemue/xodus.git"
                 }
                 licenses {
                     license {
@@ -45,6 +46,11 @@ publishing {
                     }
                 }
                 developers {
+                    developer {
+                        id = "penemue"
+                        name = "Vyacheslav Lukianov"
+                        url = "https://github.com/penemue"
+                    }
                     developer {
                         id = "JetBrains"
                         name = "JetBrains Team"

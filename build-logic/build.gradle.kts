@@ -5,5 +5,5 @@ plugins {
 dependencies {
     implementation(libs.kotlin.gradle.plugin)
     implementation(libs.dokka.gradle.plugin)
-    implementation(libs.license.gradle.plugin)
+    implementation(libs.spotless.gradle.plugin)
 }
