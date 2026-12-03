@@ -1,4 +1,0 @@
-dependencies {
-    api project(':utils')
-    testImplementation project(':utils').sourceSets.test.output
-}

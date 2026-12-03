@@ -16,7 +16,7 @@
 package jetbrains.exodus.entitystore
 
 import jetbrains.exodus.ConfigSettingChangeListener
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 
 internal class PersistentEntityStoreSettingsListener(private val store: PersistentEntityStoreImpl) : ConfigSettingChangeListener.Adapter() {
 
@@ -29,5 +29,7 @@ internal class PersistentEntityStoreSettingsListener(private val store: Persiste
         }
     }
 
-    companion object : KLogging()
+    companion object {
+        private val logger = KotlinLogging.logger {}
+    }
 }

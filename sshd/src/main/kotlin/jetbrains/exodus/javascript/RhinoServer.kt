@@ -18,7 +18,7 @@ package jetbrains.exodus.javascript
 import jetbrains.exodus.core.crypto.MessageDigestUtil
 import jetbrains.exodus.core.execution.ThreadJobProcessorPool
 import jetbrains.exodus.javascript.RhinoCommand.Companion.CONSOLE
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.sshd.common.keyprovider.FileKeyPairProvider
 import org.apache.sshd.server.SshServer
 import org.apache.sshd.server.auth.password.PasswordAuthenticator
@@ -27,7 +27,8 @@ import java.nio.file.Paths
 
 class RhinoServer(config: Map<String, *>, port: Int = 2808, password: String? = null) : Closeable {
 
-    companion object : KLogging() {
+    companion object {
+        private val logger = KotlinLogging.logger {}
 
         val commandProcessor = ThreadJobProcessorPool.getOrCreateJobProcessor("Exodus shared RhinoServer processor")
     }
@@ -35,7 +36,7 @@ class RhinoServer(config: Map<String, *>, port: Int = 2808, password: String? = 
     private val sshd: SshServer
 
     init {
-        val passwordMD5 = password ?: MessageDigestUtil.MD5(password)
+        val passwordMD5 = password
         logger.info {
             "Starting SSH daemon on port $port " +
                     if (password == null) "with anonymous access" else ", password hash = $passwordMD5"

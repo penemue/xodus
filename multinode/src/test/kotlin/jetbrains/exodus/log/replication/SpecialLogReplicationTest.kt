@@ -16,14 +16,16 @@
 package jetbrains.exodus.log.replication
 
 import jetbrains.exodus.env.replication.ReplicationDelta
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import java.io.File
 
 open class SpecialLogReplicationTest : ReplicationBaseTest() {
-    companion object : KLogging() {
+    companion object {
+        private val logger = KotlinLogging.logger {}
+
         val fileSize = 4L // KB
     }
 

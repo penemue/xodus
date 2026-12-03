@@ -13,6 +13,7 @@
 *.iml
 .idea
 .gradle
+.kotlin
 build
 target
 maven-cache

@@ -16,13 +16,14 @@
 package jetbrains.exodus.benchmark.lmdb;
 
 import jetbrains.exodus.benchmark.TokyoCabinetBenchmark;
-import org.fusesource.lmdbjni.*;
 import org.junit.rules.TemporaryFolder;
+import org.lmdbjava.*;
 import org.openjdk.jmh.annotations.Level;
 import org.openjdk.jmh.annotations.TearDown;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 
 abstract class JMH_LMDBTokyoCabinetBenchmarkBase {
 
@@ -31,18 +32,23 @@ abstract class JMH_LMDBTokyoCabinetBenchmarkBase {
     static final byte[][] randomKeys = TokyoCabinetBenchmark.getRandomByteArrays(TokyoCabinetBenchmark.KEYS_COUNT);
 
     private TemporaryFolder temporaryFolder;
-    Env env;
-    Database db;
+    Env<ByteBuffer> env;
+    Dbi<ByteBuffer> db;
+    ByteBuffer keyBuffer;
+    ByteBuffer valueBuffer;
 
     public void setup() throws IOException {
         TokyoCabinetBenchmark.shuffleKeys(randomKeys);
         temporaryFolder = new TemporaryFolder();
         temporaryFolder.create();
         final File testsDirectory = temporaryFolder.newFolder("data");
-        env = new Env();
-        env.open(testsDirectory.getPath(), Constants.NOSYNC | Constants.WRITEMAP);
-        env.setMapSize(MAP_SIZE);
-        db = env.openDatabase();
+        env = Env.create()
+                .setMapSize(MAP_SIZE)
+                .setMaxDbs(1)
+                .open(testsDirectory, EnvFlags.MDB_NOSYNC, EnvFlags.MDB_WRITEMAP);
+        db = env.openDbi((String) null, DbiFlags.MDB_CREATE);
+        keyBuffer = ByteBuffer.allocateDirect(env.getMaxKeySize());
+        valueBuffer = ByteBuffer.allocateDirect(env.getMaxKeySize());
     }
 
     @TearDown(Level.Invocation)
@@ -61,15 +67,23 @@ abstract class JMH_LMDBTokyoCabinetBenchmarkBase {
     }
 
     void writeSuccessiveKeys() {
-        try (Transaction txn = env.createWriteTransaction()) {
-            try (BufferCursor c = db.bufferCursor(txn)) {
-                for (final byte[] key : successiveKeys) {
-                    c.keyWriteBytes(key);
-                    c.valWriteBytes(key);
-                    c.put();
+        writeKeys(successiveKeys);
+    }
+
+    void writeKeys(final byte[][] keys) {
+        try (Txn<ByteBuffer> txn = env.txnWrite()) {
+            try (Cursor<ByteBuffer> c = db.openCursor(txn)) {
+                for (final byte[] key : keys) {
+                    c.put(wrap(keyBuffer, key), wrap(valueBuffer, key));
                 }
             }
             txn.commit();
         }
+    }
+
+    static ByteBuffer wrap(final ByteBuffer buffer, final byte[] bytes) {
+        buffer.clear();
+        buffer.put(bytes).flip();
+        return buffer;
     }
 }

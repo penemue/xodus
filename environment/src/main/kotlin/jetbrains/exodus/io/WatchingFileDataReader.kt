@@ -20,14 +20,16 @@ import jetbrains.exodus.env.EnvironmentImpl
 import jetbrains.exodus.env.tryUpdate
 import jetbrains.exodus.log.LogUtil
 import jetbrains.exodus.system.JVMConstants
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.nio.file.*
 import java.util.concurrent.TimeUnit
 
 class WatchingFileDataReader(private val envGetter: () -> EnvironmentImpl?,
                              internal val fileDataReader: FileDataReader) : DataReader {
 
-    companion object : KLogging() {
+    companion object {
+        private val logger = KotlinLogging.logger {}
+
         private const val DEBOUNCE_INTERVAL = 100L // 100 milliseconds
         private val FORCE_CHECK_INTERVAL = java.lang.Long.getLong("jetbrains.exodus.io.watching.forceCheckEach", 3000L) // 3 seconds by default
         private val EVENT_KINDS =

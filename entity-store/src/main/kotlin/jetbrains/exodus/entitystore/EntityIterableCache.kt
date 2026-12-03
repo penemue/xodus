@@ -23,7 +23,7 @@ import jetbrains.exodus.core.execution.SharedTimer.ExpirablePeriodicTask
 import jetbrains.exodus.core.execution.SharedTimer.registerPeriodicTask
 import jetbrains.exodus.entitystore.iterate.EntityIterableBase
 import jetbrains.exodus.env.ReadonlyTransactionException
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.lang.Long.max
 import java.lang.ref.WeakReference
 
@@ -215,7 +215,7 @@ class EntityIterableCache internal constructor(private val store: PersistentEnti
                 txn.queryCancellingPolicy = cancellingPolicy
                 try {
                     it.getOrCreateCachedInstance(txn, !isConsistent)
-                    if (logger.isInfoEnabled) {
+                    if (logger.isInfoEnabled()) {
                         val cachedIn = System.currentTimeMillis() - started
                         if (cachedIn > 1000) {
                             logger.info {
@@ -227,7 +227,7 @@ class EntityIterableCache internal constructor(private val store: PersistentEnti
                 } catch (rte: ReadonlyTransactionException) {
                     // work around XD-626
                     val action = if (isConsistent) "Caching" else "Caching (inconsistent)"
-                    logger.error("$action failed with ReadonlyTransactionException. Re-queueing...")
+                    logger.error { "$action failed with ReadonlyTransactionException. Re-queueing..." }
                     queue(Priority.below_normal)
                 } catch (e: TooLongEntityIterableInstantiationException) {
                     stats.incTotalJobsInterrupted()
@@ -293,7 +293,8 @@ class EntityIterableCache internal constructor(private val store: PersistentEnti
         }
     }
 
-    companion object : KLogging() {
+    companion object {
+        private val logger = KotlinLogging.logger {}
 
         fun toString(config: PersistentEntityStoreConfig, handle: EntityIterableHandle): String {
             return if (config.entityIterableCacheUseHumanReadable)

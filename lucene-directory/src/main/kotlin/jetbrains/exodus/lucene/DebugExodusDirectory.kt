@@ -23,13 +23,13 @@ import org.apache.lucene.store.*
 class DebugExodusDirectory : Directory {
 
     private val directory: ExodusDirectory
-    private val debugDirectory: RAMDirectory
+    private val debugDirectory: ByteBuffersDirectory
 
     @JvmOverloads constructor(env: ContextualEnvironment,
                               contentsStoreConfig: StoreConfig = StoreConfig.WITH_DUPLICATES,
                               directoryConfig: ExodusDirectoryConfig = ExodusDirectoryConfig()) {
         directory = ExodusDirectory(env, contentsStoreConfig, directoryConfig)
-        debugDirectory = RAMDirectory()
+        debugDirectory = ByteBuffersDirectory()
     }
 
     override fun listAll(): Array<String> = debugDirectory.listAll()

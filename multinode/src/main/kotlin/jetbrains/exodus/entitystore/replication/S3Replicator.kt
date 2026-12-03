@@ -15,9 +15,6 @@
  */
 package jetbrains.exodus.entitystore.replication
 
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.ObjectReader
 import jetbrains.exodus.core.dataStructures.Pair
 import jetbrains.exodus.crypto.EncryptedBlobVault
 import jetbrains.exodus.entitystore.BlobVault
@@ -31,11 +28,14 @@ import jetbrains.exodus.env.replication.EnvironmentReplicationDelta
 import jetbrains.exodus.env.replication.ReplicationDelta
 import jetbrains.exodus.io.FileDataReader
 import jetbrains.exodus.log.replication.*
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import software.amazon.awssdk.awscore.AwsRequestOverrideConfiguration
 import software.amazon.awssdk.core.async.AsyncResponseTransformer
 import software.amazon.awssdk.http.async.SdkAsyncHttpClient
 import software.amazon.awssdk.services.s3.S3AsyncClient
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.ObjectReader
+import tools.jackson.databind.json.JsonMapper
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -50,10 +50,12 @@ class S3Replicator(
         override val requestOverrideConfig: AwsRequestOverrideConfiguration? = null,
         val lazyBlobs: Boolean = false
 ) : PersistentEntityStoreReplicator, S3FactoryBoilerplate {
-    companion object : KLogging() {
-        private val objectMapper = ObjectMapper().apply {
-            configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true)
-        }
+    companion object {
+        private val logger = KotlinLogging.logger {}
+
+        private val objectMapper = JsonMapper.builder()
+            .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build()
         internal val deltaReader: ObjectReader = objectMapper.readerFor(ReplicationDelta::class.java)
         internal val okReader: ObjectReader = objectMapper.readerFor(MetaServerHandler.OK::class.java)
     }
@@ -107,14 +109,14 @@ class S3Replicator(
 
     override fun replicateBlobVault(delta: EnvironmentReplicationDelta, vault: BlobVault, blobsToReplicate: List<Pair<Long, Long>>) {
         if (lazyBlobs) {
-            if (logger.isInfoEnabled) {
-                logger.info("Blob vault ${vault.javaClass.simpleName} will be replicated in a lazy manner")
+            if (logger.isInfoEnabled()) {
+                logger.info { "Blob vault ${vault.javaClass.simpleName} will be replicated in a lazy manner" }
             }
             return
         }
 
-        if (logger.isInfoEnabled) {
-            logger.info("Will replicate " + blobsToReplicate.size + " blobs")
+        if (logger.isInfoEnabled()) {
+            logger.info { "Will replicate " + blobsToReplicate.size + " blobs" }
         }
 
         if (vault !is DiskBasedBlobVault) {

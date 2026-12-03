@@ -21,8 +21,10 @@ import jetbrains.exodus.io.DataReader
 import jetbrains.exodus.io.DataWriter
 import jetbrains.exodus.log.ReplicatedLogTestMixin
 import jetbrains.exodus.log.replication.S3DataReaderWriterProvider
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import software.amazon.awssdk.auth.credentials.AnonymousCredentialsProvider
+import software.amazon.awssdk.core.checksums.RequestChecksumCalculation
+import software.amazon.awssdk.core.checksums.ResponseChecksumValidation
 import software.amazon.awssdk.awscore.AwsRequestOverrideConfiguration
 import software.amazon.awssdk.core.client.config.ClientAsyncConfiguration
 import software.amazon.awssdk.core.client.config.SdkAdvancedAsyncClientOption
@@ -39,7 +41,9 @@ import java.util.concurrent.Executors
 
 
 class EnvironmentS3Test : EnvironmentTest(), ReplicatedLogTestMixin {
-    companion object : KLogging() {
+    companion object {
+        private val logger = KotlinLogging.logger {}
+
         const val host = "127.0.0.1"
     }
 
@@ -91,6 +95,8 @@ class EnvironmentS3Test : EnvironmentTest(), ReplicatedLogTestMixin {
         s3Sync = S3Client.builder().region(Region.US_WEST_2)
                 .endpointOverride(URI("http://$host:$port"))
                 .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build()) // for minio
+                .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
+                .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
                 .credentialsProvider(AnonymousCredentialsProvider.create())
                 .build()
 
@@ -103,6 +109,8 @@ class EnvironmentS3Test : EnvironmentTest(), ReplicatedLogTestMixin {
                 //.overrideConfiguration(ClientOverrideConfiguration.builder().advancedOption(AdvancedClientOption.SIGNER_PROVIDER, NoOpSignerProvider()).build())
                 .region(Region.US_WEST_2)
                 .endpointOverride(URI("http://$host:$port"))
+                .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
+                .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
                 .credentialsProvider(AnonymousCredentialsProvider.create())
                 .build()
 

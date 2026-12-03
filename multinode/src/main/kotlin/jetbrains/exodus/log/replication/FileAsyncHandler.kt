@@ -16,10 +16,10 @@
 package jetbrains.exodus.log.replication
 
 import jetbrains.exodus.log.BufferedDataWriter
-import org.reactivestreams.Publisher
 import org.reactivestreams.Subscriber
 import org.reactivestreams.Subscription
 import software.amazon.awssdk.core.async.AsyncResponseTransformer
+import software.amazon.awssdk.core.async.SdkPublisher
 import software.amazon.awssdk.services.s3.model.GetObjectResponse
 import software.amazon.awssdk.utils.FunctionalUtils.invokeSafely
 import java.nio.ByteBuffer
@@ -28,6 +28,7 @@ import java.nio.channels.CompletionHandler
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Semaphore
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
@@ -49,12 +50,16 @@ class FileAsyncHandler(
     private val writeInProgressLock = Semaphore(1)
     @Volatile
     private var error: Throwable? = null
+    @Volatile
+    private var future = CompletableFuture<WriteResult>()
 
-    override fun responseReceived(response: GetObjectResponse) {
+    override fun prepare(): CompletableFuture<WriteResult> = CompletableFuture<WriteResult>().also { future = it }
+
+    override fun onResponse(response: GetObjectResponse) {
         this.response = response
     }
 
-    override fun onStream(publisher: Publisher<ByteBuffer>) {
+    override fun onStream(publisher: SdkPublisher<ByteBuffer>) {
         lastPageLength.set(lastPageStartingLength)
         fileChannel = invokeSafely<AsynchronousFileChannel> { open(path) }
         publisher.subscribe(FileSubscriber())
@@ -68,15 +73,18 @@ class FileAsyncHandler(
         } finally {
             writeInProgressLock.release()
             invokeSafely { Files.delete(path) }
+            future.completeExceptionally(throwable)
         }
     }
 
-    override fun complete(): WriteResult {
-        writeInProgressLock.acquire()
-        error?.let { throw it }
-        return response?.let {
-            WriteResult(it.contentLength(), lastPageLength.get())
-        } ?: throw IllegalStateException("Response not set")
+    private fun complete() {
+        error?.let {
+            future.completeExceptionally(it)
+            return
+        }
+        response?.let {
+            future.complete(WriteResult(it.contentLength(), lastPageLength.get()))
+        } ?: future.completeExceptionally(IllegalStateException("Response not set"))
     }
 
     private fun open(path: Path): AsynchronousFileChannel {
@@ -96,8 +104,6 @@ class FileAsyncHandler(
 
     private inner class FileSubscriber : Subscriber<ByteBuffer> {
 
-        @Volatile
-        private var closeOnLastWrite = false
         private val position = AtomicLong(startingLength)
         private lateinit var subscription: Subscription
 
@@ -115,11 +121,7 @@ class FileAsyncHandler(
                         if (result > 0) {
                             val writtenLength = result.toLong()
                             updateLastPage(writtenLength, attachment)
-                            if (closeOnLastWrite) {
-                                close()
-                            } else {
-                                subscription.request(1)
-                            }
+                            subscription.request(1)
                         }
                     } catch (t: Throwable) {
                         error = t
@@ -133,6 +135,8 @@ class FileAsyncHandler(
                     error = exc
                     subscription.cancel()
                     close()
+                    writeInProgressLock.release()
+                    complete()
                 }
             })
 
@@ -143,15 +147,13 @@ class FileAsyncHandler(
         }
 
         override fun onComplete() {
-            if (!writeInProgressLock.tryAcquire()) {
-                closeOnLastWrite = true
-            } else {
-                try {
-                    close()
-                } finally {
-                    writeInProgressLock.release()
-                }
+            writeInProgressLock.acquire()
+            try {
+                close()
+            } finally {
+                writeInProgressLock.release()
             }
+            complete()
         }
 
         private fun updateLastPage(writtenLength: Long, attachment: ByteBuffer) {

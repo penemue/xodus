@@ -16,7 +16,7 @@
 package jetbrains.exodus.gc
 
 import jetbrains.exodus.core.execution.LatchJob
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 
 internal class CleanEntireLogJob(private val gc: GarbageCollector) : LatchJob() {
 
@@ -45,6 +45,8 @@ internal class CleanEntireLogJob(private val gc: GarbageCollector) : LatchJob() 
         }
     }
 
-    companion object : KLogging()
+    companion object {
+        private val logger = KotlinLogging.logger {}
+    }
 }
 

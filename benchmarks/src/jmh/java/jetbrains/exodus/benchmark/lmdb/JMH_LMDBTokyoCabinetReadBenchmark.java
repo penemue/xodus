@@ -15,13 +15,14 @@
  */
 package jetbrains.exodus.benchmark.lmdb;
 
-import org.fusesource.lmdbjni.BufferCursor;
-import org.fusesource.lmdbjni.DirectBuffer;
-import org.fusesource.lmdbjni.Transaction;
+import org.lmdbjava.Cursor;
+import org.lmdbjava.GetOp;
+import org.lmdbjava.Txn;
 import org.openjdk.jmh.annotations.*;
 import org.openjdk.jmh.infra.Blackhole;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.util.concurrent.TimeUnit;
 
 import static jetbrains.exodus.benchmark.TokyoCabinetBenchmark.*;
@@ -42,12 +43,12 @@ public class JMH_LMDBTokyoCabinetReadBenchmark extends JMH_LMDBTokyoCabinetBench
     @Measurement(iterations = MEASUREMENT_ITERATIONS)
     @Fork(FORKS)
     public void successiveRead(final Blackhole bh) {
-        try (Transaction txn = env.createReadTransaction()) {
-            try (BufferCursor c = db.bufferCursor(txn)) {
+        try (Txn<ByteBuffer> txn = env.txnRead()) {
+            try (Cursor<ByteBuffer> c = db.openCursor(txn)) {
                 if (c.first()) {
                     do {
-                        consumeBytes(bh, c.keyBuffer());
-                        consumeBytes(bh, c.valBuffer());
+                        consumeBytes(bh, c.key());
+                        consumeBytes(bh, c.val());
                     } while (c.next());
                 }
             }
@@ -60,20 +61,19 @@ public class JMH_LMDBTokyoCabinetReadBenchmark extends JMH_LMDBTokyoCabinetBench
     @Measurement(iterations = MEASUREMENT_ITERATIONS)
     @Fork(FORKS)
     public void randomRead(final Blackhole bh) {
-        try (Transaction txn = env.createReadTransaction()) {
-            try (BufferCursor c = db.bufferCursor(txn)) {
+        try (Txn<ByteBuffer> txn = env.txnRead()) {
+            try (Cursor<ByteBuffer> c = db.openCursor(txn)) {
                 for (final byte[] key : randomKeys) {
-                    c.keyWriteBytes(key);
-                    c.seekKey();
-                    consumeBytes(bh, c.valBuffer());
+                    c.get(wrap(keyBuffer, key), GetOp.MDB_SET_KEY);
+                    consumeBytes(bh, c.val());
                 }
             }
         }
     }
 
-    private static void consumeBytes(final Blackhole bh, final DirectBuffer buffer) {
-        for (int i = 0; i < buffer.capacity(); ++i) {
-            bh.consume(buffer.getByte(i));
+    private static void consumeBytes(final Blackhole bh, final ByteBuffer buffer) {
+        for (int i = buffer.position(); i < buffer.limit(); ++i) {
+            bh.consume(buffer.get(i));
         }
     }
 }

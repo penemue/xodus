@@ -17,22 +17,23 @@ package jetbrains.exodus.lucene.codecs
 
 import org.apache.lucene.codecs.FilterCodec
 import org.apache.lucene.codecs.StoredFieldsFormat
-import org.apache.lucene.codecs.compressing.CompressingStoredFieldsFormat
 import org.apache.lucene.codecs.compressing.CompressionMode
 import org.apache.lucene.codecs.compressing.Compressor
 import org.apache.lucene.codecs.compressing.Decompressor
-import org.apache.lucene.codecs.lucene87.Lucene87Codec
+import org.apache.lucene.codecs.lucene104.Lucene104Codec
+import org.apache.lucene.codecs.lucene90.compressing.Lucene90CompressingStoredFieldsFormat
+import org.apache.lucene.store.ByteBuffersDataInput
 import org.apache.lucene.store.DataInput
 import org.apache.lucene.store.DataOutput
 import org.apache.lucene.util.BytesRef
 
 /**
- * Lucene70Codec with no compression of stored fields.
+ * The default Lucene codec with no compression of stored fields.
  */
-class Lucene87CodecWithNoFieldCompression : FilterCodec("Lucene70CodecWithNoFieldCompression", Lucene87Codec()) {
+class Lucene87CodecWithNoFieldCompression : FilterCodec("Lucene70CodecWithNoFieldCompression", Lucene104Codec()) {
 
     private val flatFieldsFormat: StoredFieldsFormat =
-            CompressingStoredFieldsFormat("Lucene50StoredFieldsFlat", NoCompression, 16, 1, 16)
+        Lucene90CompressingStoredFieldsFormat("Lucene50StoredFieldsFlat", NoCompression, 16, 1, 16)
 
     override fun storedFieldsFormat() = flatFieldsFormat
 }
@@ -46,8 +47,8 @@ private object NoCompression : CompressionMode() {
 
 private class TrivialCompressor : Compressor() {
 
-    override fun compress(bytes: ByteArray, off: Int, len: Int, out: DataOutput) =
-            out.writeBytes(bytes, off, len)
+    override fun compress(buffersInput: ByteBuffersDataInput, out: DataOutput) =
+        out.copyBytes(buffersInput, buffersInput.length())
 
     override fun close() {}
 }

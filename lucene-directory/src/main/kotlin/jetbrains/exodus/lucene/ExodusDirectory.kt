@@ -80,7 +80,7 @@ class ExodusDirectory(val environment: ContextualEnvironment,
         try {
             return ExodusIndexInput(this,
                     openExistingFile(environment.andCheckCurrentTransaction, name),
-                    when (context.context) {
+                    when (context.context()) {
                         MERGE -> directoryConfig.inputMergeBufferSize
                         else -> directoryConfig.inputBufferSize
                     })
@@ -90,8 +90,8 @@ class ExodusDirectory(val environment: ContextualEnvironment,
         }
     }
 
-    override fun openChecksumInput(name: String, context: IOContext): ChecksumIndexInput =
-        FastSkippingBufferedChecksumIndexInput(openInput(name, context))
+    override fun openChecksumInput(name: String): ChecksumIndexInput =
+        FastSkippingBufferedChecksumIndexInput(openInput(name, IOContext.READONCE))
 
     override fun obtainLock(name: String) = NoLockFactory.INSTANCE.obtainLock(this, name)
 

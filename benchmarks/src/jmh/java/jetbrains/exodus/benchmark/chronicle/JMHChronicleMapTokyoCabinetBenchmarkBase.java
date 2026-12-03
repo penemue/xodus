@@ -77,10 +77,6 @@ abstract class JMHChronicleMapTokyoCabinetBenchmarkBase {
 
     void executeInTransaction(@NotNull final TransactionalExecutable executable) {
         executable.execute(map);
-        try {
-            ((VanillaChronicleMap) map).msync();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        ((VanillaChronicleMap) map).msync();
     }
 }

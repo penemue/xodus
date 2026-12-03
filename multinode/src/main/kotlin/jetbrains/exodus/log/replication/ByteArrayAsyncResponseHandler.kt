@@ -15,36 +15,42 @@
  */
 package jetbrains.exodus.log.replication
 
-import mu.KLogging
-import org.reactivestreams.Publisher
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.reactivestreams.Subscriber
 import org.reactivestreams.Subscription
 import software.amazon.awssdk.core.async.AsyncResponseTransformer
+import software.amazon.awssdk.core.async.SdkPublisher
 import software.amazon.awssdk.utils.FunctionalUtils.invokeSafely
 import java.nio.ByteBuffer
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicInteger
 
 internal class ByteArrayAsyncResponseHandler<R>(val output: ByteArray, private val offset: Int) : AsyncResponseTransformer<R, Int> {
 
-    companion object : KLogging()
+    companion object {
+        private val logger = KotlinLogging.logger {}
+    }
 
     val written = AtomicInteger()
     @Volatile
     private var response: R? = null
+    @Volatile
+    private var future = CompletableFuture<Int>()
 
-    override fun responseReceived(response: R) {
+    override fun prepare(): CompletableFuture<Int> = CompletableFuture<Int>().also { future = it }
+
+    override fun onResponse(response: R) {
         this.response = response
     }
 
-    override fun onStream(publisher: Publisher<ByteBuffer>) {
+    override fun onStream(publisher: SdkPublisher<ByteBuffer>) {
         written.set(0)
         publisher.subscribe(ByteArraySubscriber(offset))
     }
 
     override fun exceptionOccurred(throwable: Throwable) {
+        future.completeExceptionally(throwable)
     }
-
-    override fun complete() = written.get()
 
     private fun ByteBuffer.copyBytes(output: ByteArray, offset: Int, length: Int) {
         if (hasArray()) {
@@ -83,8 +89,12 @@ internal class ByteArrayAsyncResponseHandler<R>(val output: ByteArray, private v
             subscription.request(1)
         }
 
-        override fun onError(throwable: Throwable) {}
+        override fun onError(throwable: Throwable) {
+            future.completeExceptionally(throwable)
+        }
 
-        override fun onComplete() {}
+        override fun onComplete() {
+            future.complete(written.get())
+        }
     }
 }

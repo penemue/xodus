@@ -20,14 +20,26 @@ import org.slf4j.LoggerFactory
 import java.lang.Integer.max
 
 @Suppress("LeakingThis")
-abstract class BinaryOperator internal constructor(private var left: NodeBase, private var right: NodeBase) : NodeBase() {
+abstract class BinaryOperator internal constructor(left: NodeBase, right: NodeBase) : NodeBase() {
 
     private var children: MutableList<NodeBase>? = null
     protected var depth: Int = 0
 
+    var left: NodeBase = getUnderRoot(left)
+        protected set(value) {
+            field = value
+            children?.set(0, value)
+            invalidateDepth(value, right)
+        }
+
+    var right: NodeBase = getUnderRoot(right)
+        protected set(value) {
+            field = value
+            children?.set(1, value)
+            invalidateDepth(left, value)
+        }
+
     init {
-        this.left = getUnderRoot(left)
-        this.right = getUnderRoot(right)
         this.left.parent = this
         this.right.parent = this
         invalidateDepth(left, right)
@@ -40,14 +52,10 @@ abstract class BinaryOperator internal constructor(private var left: NodeBase, p
         }
     }
 
-    fun getLeft() = left
-
-    fun getRight() = right
-
     override fun replaceChild(child: NodeBase, newChild: NodeBase): NodeBase {
         when {
-            child === left -> setLeft(newChild)
-            child === right -> setRight(newChild)
+            child === left -> left = newChild
+            child === right -> right = newChild
             else -> throw ExodusException("$javaClass: can't replace not own child")
         }
         newChild.parent = this
@@ -65,18 +73,6 @@ abstract class BinaryOperator internal constructor(private var left: NodeBase, p
     internal override fun matchChildren(node: NodeBase, ctx: MatchContext): Boolean {
         val bo = node as BinaryOperator
         return left.match(bo.left, ctx) && right.match(bo.right, ctx)
-    }
-
-    protected fun setLeft(left: NodeBase) {
-        this.left = left
-        children?.also { it[0] = left }
-        invalidateDepth(left, right)
-    }
-
-    protected fun setRight(right: NodeBase) {
-        this.right = right
-        children?.also { it[1] = right }
-        invalidateDepth(left, right)
     }
 
     private fun invalidateDepth(left: NodeBase, right: NodeBase) {

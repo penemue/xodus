@@ -23,7 +23,7 @@ import jetbrains.exodus.log.LogUtil
 import jetbrains.exodus.system.JVMConstants
 import jetbrains.exodus.util.SharedRandomAccessFile
 import jetbrains.exodus.util.UnsafeHolder
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
@@ -174,11 +174,12 @@ open class FileDataWriter @JvmOverloads constructor(private val reader: FileData
         throw ExodusException(errorMsg)
     }
 
-    companion object : KLogging() {
+    companion object {
+        private val logger = KotlinLogging.logger {}
 
         private const val DELETED_FILE_EXTENSION = ".del"
         private val warnIfWindows by lazy {
-            logger.warn("Can't open directory channel. Log directory fsync won't be performed.")
+            logger.warn { "Can't open directory channel. Log directory fsync won't be performed." }
         }
         private val setUninterruptibleMethod =
             if (JVMConstants.IS_JAVA9_OR_HIGHER) {

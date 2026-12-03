@@ -36,7 +36,7 @@ import jetbrains.exodus.log.Loggable
 import jetbrains.exodus.runtime.OOMGuard
 import jetbrains.exodus.tree.ExpiredLoggableCollection
 import jetbrains.exodus.util.DeferredIO
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.io.File
 import java.util.concurrent.ConcurrentLinkedQueue
 
@@ -313,13 +313,13 @@ class GarbageCollector(internal val environment: EnvironmentImpl) {
                     ", free bytes = ${formatBytes(getFileFreeBytes(fileAddress))}"
         }
         val log = log
-        if (logger.isDebugEnabled) {
+        if (logger.isDebugEnabled()) {
             val high = log.highAddress
             val highFile = log.highFileAddress
-            logger.debug(String.format(
-                    "Cleaner acquired txn when log high address was: %d (%s@%d) when cleaning file %s",
-                    high, LogUtil.getLogFilename(highFile), high - highFile, LogUtil.getLogFilename(fileAddress)
-            ))
+            logger.debug {
+                "Cleaner acquired txn when log high address was: $high (${LogUtil.getLogFilename(highFile)}@${high - highFile}) " +
+                    "when cleaning file ${LogUtil.getLogFilename(fileAddress)}"
+            }
         }
         try {
             val nextFileAddress = fileAddress + log.fileLengthBound
@@ -341,12 +341,13 @@ class GarbageCollector(internal val environment: EnvironmentImpl) {
                 }
             }
         } catch (e: Throwable) {
-            logger.error("cleanFile(" + LogUtil.getLogFilename(fileAddress) + ')'.toString(), e)
+            logger.error(e) { "cleanFile(${LogUtil.getLogFilename(fileAddress)})" }
             throw e
         }
     }
 
-    companion object : KLogging() {
+    companion object {
+        private val logger = KotlinLogging.logger {}
 
         const val UTILIZATION_PROFILE_STORE_NAME = "exodus.gc.up"
 

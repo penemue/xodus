@@ -24,10 +24,12 @@ import jetbrains.exodus.log.ReplicatedLogTestMixin.Companion.bucket
 import jetbrains.exodus.util.IOUtil
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.runBlocking
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.junit.After
 import org.junit.Before
 import software.amazon.awssdk.auth.credentials.AnonymousCredentialsProvider
+import software.amazon.awssdk.core.checksums.RequestChecksumCalculation
+import software.amazon.awssdk.core.checksums.ResponseChecksumValidation
 import software.amazon.awssdk.awscore.AwsRequestOverrideConfiguration
 import software.amazon.awssdk.http.async.SdkAsyncHttpClient
 import software.amazon.awssdk.http.nio.netty.NettyNioAsyncHttpClient
@@ -40,7 +42,9 @@ import java.nio.file.Paths
 
 abstract class ReplicationBaseTest : ReplicatedLogTestMixin {
 
-    companion object : KLogging() {
+    companion object {
+        private val logger = KotlinLogging.logger {}
+
         const val host = "127.0.0.1"
     }
 
@@ -74,6 +78,8 @@ abstract class ReplicationBaseTest : ReplicatedLogTestMixin {
                 .region(US_WEST_2)
                 .endpointOverride(URI("http://$host:$port"))
 //                .advancedConfiguration(S3AdvancedConfiguration.builder().pathStyleAccessEnabled(true).build()) // for tests only
+                .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
+                .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
                 .credentialsProvider(AnonymousCredentialsProvider.create())
                 .build()
     }

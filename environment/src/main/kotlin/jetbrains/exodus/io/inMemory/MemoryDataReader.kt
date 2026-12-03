@@ -17,9 +17,10 @@ package jetbrains.exodus.io.inMemory
 
 import jetbrains.exodus.io.Block
 import jetbrains.exodus.io.DataReader
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 
-open class MemoryDataReader(private val memory: Memory) : DataReader, KLogging() {
+open class MemoryDataReader(private val memory: Memory) : DataReader {
+    private val logger = KotlinLogging.logger {}
 
     private val memoryBlocks get() = memory.allBlocks.asSequence()
 

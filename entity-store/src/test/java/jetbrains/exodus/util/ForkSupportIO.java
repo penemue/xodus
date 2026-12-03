@@ -76,7 +76,7 @@ public class ForkSupportIO implements IStreamer {
             }
         }
 
-        final String classpath = new ClassGraph().addClassLoader(getClass().getClassLoader()).getClasspath();
+        final String classpath = new ClassGraph().enableClassLoaders(getClass().getClassLoader()).getClasspath();
         final String[] commonJvmArgs = {javaFile.getPath(),
             "-Xmx256m",
             // "-Xdebug", "-Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=7777",

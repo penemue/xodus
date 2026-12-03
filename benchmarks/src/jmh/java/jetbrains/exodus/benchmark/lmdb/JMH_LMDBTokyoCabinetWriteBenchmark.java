@@ -15,8 +15,6 @@
  */
 package jetbrains.exodus.benchmark.lmdb;
 
-import org.fusesource.lmdbjni.BufferCursor;
-import org.fusesource.lmdbjni.Transaction;
 import org.openjdk.jmh.annotations.*;
 
 import java.io.IOException;
@@ -48,15 +46,6 @@ public class JMH_LMDBTokyoCabinetWriteBenchmark extends JMH_LMDBTokyoCabinetBenc
     @Measurement(iterations = MEASUREMENT_ITERATIONS)
     @Fork(FORKS)
     public void randomWrite() {
-        try (Transaction txn = env.createWriteTransaction()) {
-            try (BufferCursor c = db.bufferCursor(txn)) {
-                for (final byte[] key : randomKeys) {
-                    c.keyWriteBytes(key);
-                    c.valWriteBytes(key);
-                    c.put();
-                }
-            }
-            txn.commit();
-        }
+        writeKeys(randomKeys);
     }
 }

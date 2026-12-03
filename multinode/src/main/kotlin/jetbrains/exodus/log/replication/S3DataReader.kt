@@ -19,7 +19,7 @@ import jetbrains.exodus.ExodusException
 import jetbrains.exodus.io.Block
 import jetbrains.exodus.io.DataReader
 import jetbrains.exodus.log.LogTip
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import software.amazon.awssdk.awscore.AwsRequestOverrideConfiguration
 import software.amazon.awssdk.services.s3.S3AsyncClient
 import java.util.*
@@ -29,7 +29,9 @@ class S3DataReader(override val s3: S3AsyncClient,
                    override val requestOverrideConfig: AwsRequestOverrideConfiguration? = null,
                    val writer: S3DataWriter) : S3DataReaderOrWriter, DataReader {
 
-    companion object : KLogging()
+    companion object {
+        internal val logger = KotlinLogging.logger {}
+    }
 
     override val logTip: LogTip? get() = writer.logTip
 

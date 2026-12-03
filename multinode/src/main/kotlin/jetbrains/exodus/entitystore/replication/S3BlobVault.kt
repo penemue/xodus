@@ -27,7 +27,7 @@ import jetbrains.exodus.entitystore.PersistentEntityStoreImpl
 import jetbrains.exodus.env.Transaction
 import jetbrains.exodus.log.replication.*
 import jetbrains.exodus.util.DeferredIO
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import software.amazon.awssdk.awscore.AwsRequestOverrideConfiguration
 import software.amazon.awssdk.core.async.AsyncRequestBody
 import software.amazon.awssdk.core.async.AsyncResponseTransformer
@@ -49,7 +49,9 @@ class S3BlobVault(
         override val requestOverrideConfig: AwsRequestOverrideConfiguration? = null
 ) : BlobVault(store.config), S3FactoryBoilerplate {
 
-    companion object : KLogging()
+    companion object {
+        private val logger = KotlinLogging.logger {}
+    }
 
     override fun getBlob(blobHandle: Long): BlobVaultItem {
         val blobKey = getBlobKey(blobHandle)

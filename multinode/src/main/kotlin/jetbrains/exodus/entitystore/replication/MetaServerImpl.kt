@@ -15,7 +15,8 @@
  */
 package jetbrains.exodus.entitystore.replication
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.annotation.JsonCreator
+import com.fasterxml.jackson.annotation.JsonProperty
 import io.netty.bootstrap.ServerBootstrap
 import io.netty.buffer.Unpooled
 import io.netty.channel.*
@@ -28,6 +29,8 @@ import jetbrains.exodus.entitystore.MetaServer
 import jetbrains.exodus.env.Environment
 import jetbrains.exodus.env.EnvironmentImpl
 import jetbrains.exodus.env.replication.ReplicationDelta
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
 import java.util.concurrent.ConcurrentHashMap
 
 class MetaServerImpl @JvmOverloads constructor(port: Int = 8062) : AutoCloseable, MetaServer {
@@ -74,7 +77,7 @@ class MetaServerHandler(val server: MetaServerImpl) : SimpleChannelInboundHandle
         private val contentTypeKey = AsciiString(HttpHeaderNames.CONTENT_TYPE)
         private val contentLengthKey = AsciiString(HttpHeaderNames.CONTENT_LENGTH)
         private val serverKey = AsciiString(HttpHeaderNames.SERVER)
-        private val mapper: ObjectMapper = ObjectMapper()
+        private val mapper: ObjectMapper = JsonMapper()
         private val ok = OK()
     }
 
@@ -203,5 +206,5 @@ class MetaServerHandler(val server: MetaServerImpl) : SimpleChannelInboundHandle
         ctx.flush()
     }
 
-    data class OK(val ok: Boolean = true)
+    data class OK @JsonCreator constructor(@JsonProperty("ok") val ok: Boolean = true)
 }

@@ -18,10 +18,11 @@ package jetbrains.exodus.log.replication
 import jetbrains.exodus.ExodusException
 import jetbrains.exodus.log.Log
 import jetbrains.exodus.log.LogTip
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jetbrains.annotations.NotNull
 
-object LogAppender : KLogging() {
+object LogAppender {
+    private val logger = KotlinLogging.logger {}
 
     @JvmStatic
     @JvmOverloads

@@ -18,7 +18,7 @@ package jetbrains.exodus.log.replication
 import jetbrains.exodus.io.FileDataReader
 import jetbrains.exodus.log.Log
 import jetbrains.exodus.log.LogUtil
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import software.amazon.awssdk.awscore.AwsRequestOverrideConfiguration
 import software.amazon.awssdk.services.s3.S3AsyncClient
 import java.nio.file.Path
@@ -30,7 +30,9 @@ class S3FileFactory(
         val reader: FileDataReader,
         override val requestOverrideConfig: AwsRequestOverrideConfiguration? = null
 ) : S3FactoryBoilerplate, FileFactory {
-    companion object : KLogging()
+    companion object {
+        private val logger = KotlinLogging.logger {}
+    }
 
     override fun fetchFile(log: Log, address: Long, startingLength: Long, expectedLength: Long, finalFile: Boolean): WriteResult {
         if (checkPreconditions(log, expectedLength, startingLength)) return WriteResult.empty

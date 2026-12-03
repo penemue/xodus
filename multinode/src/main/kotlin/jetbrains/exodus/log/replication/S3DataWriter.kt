@@ -23,9 +23,7 @@ import jetbrains.exodus.io.Block
 import jetbrains.exodus.io.RemoveBlockType
 import jetbrains.exodus.log.Log
 import jetbrains.exodus.log.LogTip
-import mu.KLogging
-import org.reactivestreams.Subscriber
-import org.reactivestreams.Subscription
+import io.github.oshai.kotlinlogging.KotlinLogging
 import software.amazon.awssdk.awscore.AwsRequestOverrideConfiguration
 import software.amazon.awssdk.core.async.AsyncRequestBody
 import software.amazon.awssdk.core.sync.RequestBody
@@ -34,7 +32,6 @@ import software.amazon.awssdk.services.s3.S3Client
 import software.amazon.awssdk.services.s3.model.CopyObjectRequest
 import software.amazon.awssdk.services.s3.model.PutObjectRequest
 import java.io.ByteArrayInputStream
-import java.nio.ByteBuffer
 
 class S3DataWriter(private val s3Sync: S3Client,
                    override val s3: S3AsyncClient,
@@ -43,7 +40,9 @@ class S3DataWriter(private val s3Sync: S3Client,
                    private val log: Log? = null
 ) : S3DataReaderOrWriter, AbstractDataWriter() {
 
-    companion object : KLogging()
+    companion object {
+        private val logger = KotlinLogging.logger {}
+    }
 
     private var block: S3FolderBlock? = null
 
@@ -74,7 +73,7 @@ class S3DataWriter(private val s3Sync: S3Client,
                 return S3FolderBlock(s3factory, address, size + subBlockSize, blocksCopy).apply { block = this }
             } catch (e: Exception) {
                 val msg = "failed to update '$key' in S3"
-                logger.error(msg, e)
+                logger.error(e) { msg }
                 throw ExodusException(msg, e)
             }
         }
@@ -114,7 +113,7 @@ class S3DataWriter(private val s3Sync: S3Client,
                             .build()).get()
                 } catch (e: Exception) {
                     val msg = "failed to copy '$it' in S3"
-                    logger.error(msg, e)
+                    logger.error(e) { msg }
                     throw ExodusException(msg, e)
                 }
             }
@@ -123,7 +122,7 @@ class S3DataWriter(private val s3Sync: S3Client,
             keysToDelete.deleteS3Objects(s3, bucket, requestOverrideConfig)
         } catch (e: Exception) {
             val msg = "failed to delete files '${keysToDelete.joinToString()}' in S3"
-            logger.error(msg, e)
+            logger.error(e) { msg }
             throw ExodusException(msg, e)
         }
     }
@@ -175,28 +174,10 @@ class S3DataWriter(private val s3Sync: S3Client,
                     .overrideConfiguration(requestOverrideConfig)
                     .key(key)
                     .contentLength(length)
-                    .build(), object : AsyncRequestBody {
-
-                override fun contentLength() = length
-
-                override fun subscribe(subscriber: Subscriber<in ByteBuffer>) {
-                    subscriber.onSubscribe(
-                            object : Subscription {
-                                override fun request(n: Long) {
-                                    if (n > 0) {
-                                        subscriber.onNext(ByteBuffer.wrap(array))
-                                        subscriber.onComplete()
-                                    }
-                                }
-
-                                override fun cancel() {}
-                            }
-                    )
-                }
-            }).get()
+                    .build(), AsyncRequestBody.fromBytes(array)).get()
         } catch (e: Exception) {
             val msg = "failed to update $key"
-            logger.error(msg, e)
+            logger.error(e) { msg }
             throw ExodusException(msg, e)
         }
     }

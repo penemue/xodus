@@ -16,10 +16,11 @@
 package jetbrains.exodus.debug
 
 import jetbrains.exodus.env.TransactionBase
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.io.PrintStream
 
-class TxnProfiler : KLogging() {
+class TxnProfiler {
+    private val logger = KotlinLogging.logger {}
 
     var gcTransactions: Long = 0L
         private set

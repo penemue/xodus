@@ -29,7 +29,7 @@ import jetbrains.exodus.io.RemoveBlockType
 import jetbrains.exodus.kotlin.notNull
 import jetbrains.exodus.util.DeferredIO
 import jetbrains.exodus.util.IdGenerator
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.io.Closeable
 import java.io.File
 import java.util.concurrent.atomic.AtomicReference
@@ -240,7 +240,7 @@ class Log(val config: LogConfig) : Closeable {
                 if (rwIsReadonly || !clearInvalidLog) {
                     throw ExodusException(clearLogReason)
                 }
-                logger.error("Clearing log due to: $clearLogReason")
+                logger.error { "Clearing log due to: $clearLogReason" }
                 blockSetMutable.clear()
                 writer.clear()
                 break
@@ -971,7 +971,8 @@ class Log(val config: LogConfig) : Closeable {
         identity = identityGenerator.nextId()
     }
 
-    companion object : KLogging() {
+    companion object {
+        internal val logger = KotlinLogging.logger {}
 
         private val identityGenerator = IdGenerator()
 

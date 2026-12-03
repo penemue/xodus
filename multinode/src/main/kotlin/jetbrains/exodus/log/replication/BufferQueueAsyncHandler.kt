@@ -15,10 +15,10 @@
  */
 package jetbrains.exodus.log.replication
 
-import org.reactivestreams.Publisher
 import org.reactivestreams.Subscriber
 import org.reactivestreams.Subscription
 import software.amazon.awssdk.core.async.AsyncResponseTransformer
+import software.amazon.awssdk.core.async.SdkPublisher
 import software.amazon.awssdk.services.s3.model.GetObjectResponse
 import java.nio.ByteBuffer
 import java.util.concurrent.ArrayBlockingQueue
@@ -40,6 +40,8 @@ class BufferQueueAsyncHandler : AsyncResponseTransformer<GetObjectResponse, GetO
 
     @Volatile
     private var response: GetObjectResponse? = null
+    @Volatile
+    private var future = CompletableFuture<GetObjectResponse>()
 
     fun waitForSubscription(forObject: CompletableFuture<GetObjectResponse>, maxMillis: Long = 30000): Subscription {
         var remaining = maxMillis
@@ -56,16 +58,20 @@ class BufferQueueAsyncHandler : AsyncResponseTransformer<GetObjectResponse, GetO
         throw TimeoutException()
     }
 
-    override fun responseReceived(response: GetObjectResponse) {
+    override fun prepare(): CompletableFuture<GetObjectResponse> =
+        CompletableFuture<GetObjectResponse>().also { future = it }
+
+    override fun onResponse(response: GetObjectResponse) {
         this.response = response
     }
 
     override fun exceptionOccurred(t: Throwable) {
         queue.add(finish)
         subscriptionFuture.completeExceptionally(t)
+        future.completeExceptionally(t)
     }
 
-    override fun onStream(publisher: Publisher<ByteBuffer>) {
+    override fun onStream(publisher: SdkPublisher<ByteBuffer>) {
         val sub = QueueSubscriber()
         if (subscriber.compareAndSet(null, sub)) {
             publisher.subscribe(sub)
@@ -77,15 +83,13 @@ class BufferQueueAsyncHandler : AsyncResponseTransformer<GetObjectResponse, GetO
         }
     }
 
-    override fun complete(): GetObjectResponse {
-        return response ?: throw IllegalStateException("Not subscribed")
-    }
-
     private inner class QueueSubscriber : Subscriber<ByteBuffer> {
         private lateinit var subscription: Subscription
 
         override fun onComplete() {
             queue.add(finish)
+            response?.let { future.complete(it) }
+                ?: future.completeExceptionally(IllegalStateException("Not subscribed"))
         }
 
         override fun onSubscribe(s: Subscription) {
@@ -103,6 +107,7 @@ class BufferQueueAsyncHandler : AsyncResponseTransformer<GetObjectResponse, GetO
         override fun onError(t: Throwable) {
             subscription.cancel()
             subscriptionFuture.completeExceptionally(t)
+            future.completeExceptionally(t)
         }
     }
 }

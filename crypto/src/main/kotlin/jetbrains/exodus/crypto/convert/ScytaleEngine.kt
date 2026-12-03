@@ -19,7 +19,7 @@ import jetbrains.exodus.crypto.StreamCipherProvider
 import jetbrains.exodus.crypto.asHashedIV
 import jetbrains.exodus.log.LogUtil
 import jetbrains.exodus.util.ByteArraySpinAllocator
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.io.Closeable
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -34,7 +34,9 @@ class ScytaleEngine(
         inputQueueSize: Int = 40,
         outputQueueSize: Int = 40
 ) : Closeable {
-    companion object : KLogging() {
+    companion object {
+        private val logger = KotlinLogging.logger {}
+
         val timeout = 200L
     }
 
@@ -79,8 +81,10 @@ class ScytaleEngine(
                                 return
                             }
                         }
-                    } ?: if (producerFinished) {
-                        return
+                    } ?: run {
+                        if (producerFinished) {
+                            return
+                        }
                     }
                 }
             } catch (t: Throwable) {
@@ -148,8 +152,10 @@ class ScytaleEngine(
                         }
                         else -> throw IllegalArgumentException()
                     }
-                } ?: if (consumerFinished) {
-                    return@Thread
+                } ?: run {
+                    if (consumerFinished) {
+                        return@Thread
+                    }
                 }
             }
         } catch (t: Throwable) {

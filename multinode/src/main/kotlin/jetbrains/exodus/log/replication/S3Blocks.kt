@@ -60,7 +60,7 @@ internal abstract class BasicS3Block(internal val s3factory: S3FactoryBoilerplat
         return read(output, position, offset, count).also { read ->
             if (read < count) {
                 val msg = "Tried to read $count bytes from $key but got $read bytes"
-                S3DataReader.logger.error(msg)
+                S3DataReader.logger.error { msg }
                 throw ExodusException(msg)
             }
         }
@@ -107,10 +107,10 @@ internal val S3DataReaderOrWriter.folderBlocks: List<S3FolderBlock>
                             put(address, (S3SubBlock(this@folderBlocks, address, it.size(), pair.first)))
                         }
                     }
-                } ?: if (folderName.startsWith("_")) {
-                    val folderAsFileName = folderName.drop(1).toFileName()
-                    if (folderAsFileName.isValidAddress) {
-                        if (checkAddress(paths[1])) {
+                } ?: run {
+                    if (folderName.startsWith("_")) {
+                        val folderAsFileName = folderName.drop(1).toFileName()
+                        if (folderAsFileName.isValidAddress && checkAddress(paths[1])) {
                             val blockAddress = folderAsFileName.address
                             folders[folderName] = blockAddress to
                                     PersistentBitTreeLongMap<S3SubBlock>().apply {

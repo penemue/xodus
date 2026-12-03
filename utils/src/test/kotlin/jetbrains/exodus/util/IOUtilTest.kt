@@ -17,12 +17,13 @@ package jetbrains.exodus.util
 
 import org.junit.Assert
 import org.junit.Test
+import java.io.File
 
 class IOUtilTest {
 
     @Test
     fun `is removable file`() {
-        createTempFile().let { tmpFile ->
+        File.createTempFile("exodus", null).let { tmpFile ->
             try {
                 Assert.assertFalse(IOUtil.isRemovableFile(tmpFile))
             } finally {

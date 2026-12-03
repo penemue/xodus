@@ -17,7 +17,7 @@ package jetbrains.exodus.env
 
 import jetbrains.exodus.core.execution.Job
 import jetbrains.exodus.core.execution.ThreadJobProcessorPool
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.lang.ref.WeakReference
 import java.util.*
 
@@ -45,7 +45,7 @@ internal class StuckTransactionMonitor(env: EnvironmentImpl) : Job() {
                         val creatingThread = txn.creatingThread
                         val msg = "Transaction timed out: created at ${Date(txn.startTime)}, " +
                                 "thread = $creatingThread(${creatingThread.id})\n$trace"
-                        logger.info(msg)
+                        logger.info { msg }
                         ++stuckTxnCount
                     }
                 }
@@ -79,5 +79,7 @@ internal class StuckTransactionMonitor(env: EnvironmentImpl) : Job() {
         }
     }
 
-    companion object : KLogging()
+    companion object {
+        private val logger = KotlinLogging.logger {}
+    }
 }

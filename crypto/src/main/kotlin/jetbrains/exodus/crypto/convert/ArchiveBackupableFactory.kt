@@ -18,7 +18,7 @@ package jetbrains.exodus.crypto.convert
 import jetbrains.exodus.backup.BackupStrategy
 import jetbrains.exodus.backup.Backupable
 import jetbrains.exodus.backup.VirtualFileDescriptor
-import mu.KLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.commons.compress.archivers.ArchiveEntry
 import org.apache.commons.compress.archivers.ArchiveInputStream
 import org.apache.commons.compress.archivers.ArchiveStreamFactory
@@ -27,11 +27,13 @@ import java.io.File
 import java.io.InputStream
 import java.util.zip.GZIPInputStream
 
-object ArchiveBackupableFactory : KLogging() {
+object ArchiveBackupableFactory {
+    private val logger = KotlinLogging.logger {}
+
     private val separators = charArrayOf('\\', '/')
 
     fun newBackupable(stream: InputStream, gzip: Boolean) = Backupable {
-        newArchiveBackupStrategy(ArchiveStreamFactory().createArchiveInputStream(BufferedInputStream(if (gzip) {
+        newArchiveBackupStrategy(ArchiveStreamFactory().createArchiveInputStream<ArchiveInputStream<out ArchiveEntry>>(BufferedInputStream(if (gzip) {
             GZIPInputStream(stream)
         } else {
             stream
@@ -40,7 +42,7 @@ object ArchiveBackupableFactory : KLogging() {
 
     fun newBackupable(file: File, gzip: Boolean) = newBackupable(file.inputStream(), gzip)
 
-    private fun newArchiveBackupStrategy(archive: ArchiveInputStream): BackupStrategy {
+    private fun newArchiveBackupStrategy(archive: ArchiveInputStream<out ArchiveEntry>): BackupStrategy {
         return object : BackupStrategy() {
             override fun getContents() = object : MutableIterable<VirtualFileDescriptor> {
                 override fun iterator() = newArchiveIterator(archive)
@@ -52,7 +54,7 @@ object ArchiveBackupableFactory : KLogging() {
         }
     }
 
-    private fun newArchiveIterator(archive: ArchiveInputStream): MutableIterator<VirtualFileDescriptor> {
+    private fun newArchiveIterator(archive: ArchiveInputStream<out ArchiveEntry>): MutableIterator<VirtualFileDescriptor> {
         return object : MutableIterator<VirtualFileDescriptor> {
             var entry: ArchiveEntry? = null
 
@@ -94,7 +96,7 @@ object ArchiveBackupableFactory : KLogging() {
         return Pair(path, name)
     }
 
-    private class ArchiveEntryFileDescriptor(val archive: ArchiveInputStream,
+    private class ArchiveEntryFileDescriptor(val archive: ArchiveInputStream<out ArchiveEntry>,
                                              val entry: ArchiveEntry,
                                              val _path: String,
                                              val _name: String,
