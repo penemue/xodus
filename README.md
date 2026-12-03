@@ -1,8 +1,7 @@
 # <a href="https://github.com/JetBrains/xodus/wiki"><img src="https://raw.githubusercontent.com/wiki/jetbrains/xodus/xodus.png" width=160></a>
 
-[![official JetBrains project](https://jb.gg/badges/official.svg)](https://confluence.jetbrains.com/display/ALL/JetBrains+on+GitHub)
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/org.jetbrains.xodus/xodus-openAPI/badge.svg)](https://search.maven.org/#search%7Cga%7C1%7Corg.jetbrains.xodus%20-dnq%20-time)
-[![Last Release](https://img.shields.io/github/release-date/jetbrains/xodus.svg?logo=github)](https://github.com/jetbrains/xodus/releases/latest)
+[![Maven Central](https://img.shields.io/maven-central/v/org.jetbrains.xodus/xodus-openAPI)](https://central.sonatype.com/artifact/org.jetbrains.xodus/xodus-openAPI)
+[![Last Release](https://img.shields.io/github/release-date/penemue/xodus.svg?logo=github)](https://github.com/penemue/xodus/releases/latest)
 [![CI](https://github.com/penemue/xodus/actions/workflows/ci.yml/badge.svg?branch=bethlehem)](https://github.com/penemue/xodus/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0.html)
 ![Pure Java + Kotlin](https://img.shields.io/badge/100%25-java%2bkotlin-orange.svg)
@@ -32,10 +31,16 @@ To start using Xodus, define dependencies:
     <version>2.0.1</version>
 </dependency>
 ```
-```groovy
-// in Gradle project
+```kotlin
+// in Gradle project with Kotlin DSL
 dependencies {
-    compile 'org.jetbrains.xodus:xodus-openAPI:2.0.1'
+    implementation("org.jetbrains.xodus:xodus-openAPI:2.0.1")
+}
+```
+```groovy
+// in Gradle project with Groovy DSL
+dependencies {
+    implementation 'org.jetbrains.xodus:xodus-openAPI:2.0.1'
 }
 ```
 Read more about [managing dependencies](https://github.com/JetBrains/xodus/wiki/Managing-Dependencies).
@@ -97,8 +102,7 @@ To assemble JARs and skip running tests, run:
 
 ## Find out More
 - [Xodus wiki](https://github.com/JetBrains/xodus/wiki)
-- [Report an issue](https://youtrack.jetbrains.com/issues/XD)
+- [Report an issue](https://github.com/penemue/xodus/issues)
 - [Stack Overflow](https://stackoverflow.com/questions/tagged/xodus)
 - [Xodus-DNQ: data definition and queries Kotlin DSL over Xodus](https://github.com/JetBrains/xodus-dnq)
 - [EntityStore browser](https://github.com/JetBrains/xodus-entity-browser)
-- [Check out the latest builds](https://teamcity.jetbrains.com/viewType.html?buildTypeId=Xodus_Build)
