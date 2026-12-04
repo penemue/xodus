@@ -14,7 +14,7 @@ spotless {
     format("javascript") {
         target("src/**/*.js")
         licenseHeader(
-            rootProject.file("license-header.txt").readText().replaceFirst("/**", "/*"),
+            rootProject.file("gradle/license-header.txt").readText().replaceFirst("/**", "/*"),
             "(var |function |println|/\\*\\*)",
         )
     }
