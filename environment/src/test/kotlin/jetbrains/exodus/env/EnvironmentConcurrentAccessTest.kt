@@ -16,17 +16,17 @@
  */
 package jetbrains.exodus.env
 
+import jetbrains.exodus.TestUtil
 import jetbrains.exodus.bindings.StringBinding.stringToEntry
 import jetbrains.exodus.log.Log
 import jetbrains.exodus.log.LogConfig
-import jetbrains.exodus.log.ReplicatedLogTestMixin
 import jetbrains.exodus.util.IOUtil
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import java.io.File
 
-open class EnvironmentConcurrentAccessTest : ReplicatedLogTestMixin {
+open class EnvironmentConcurrentAccessTest {
     companion object {
         internal const val storeName = "foobar"
         internal const val fileSize = 4L
@@ -39,7 +39,7 @@ open class EnvironmentConcurrentAccessTest : ReplicatedLogTestMixin {
         }
     }
 
-    val logDir by lazy { newTmpFile() }
+    val logDir by lazy { File(TestUtil.createTempDir(), "logfiles").also { it.mkdirs() } }
 
     @Before
     fun setUp() {

@@ -1,7 +1,6 @@
 [versions]
 java = "25"
 kotlin = "2.5.0"
-kotlinx-coroutines = "1.11.0"
 dokka = "2.3.0"
 spotless = "8.12.0"
 shadow = "9.6.1"
@@ -15,10 +14,7 @@ slf4j = "2.0.20"
 commons-compress = "1.28.0"
 bouncycastle = "1.87"
 lucene = "10.6.0"
-aws-sdk = "2.59.16"
-netty = "4.1.141.Final"
 rhino = "1.9.2"
-jackson = "3.3.0"
 
 [libraries]
 # Build logic
@@ -29,7 +25,6 @@ spotless-gradle-plugin = { module = "com.diffplug.spotless:spotless-plugin-gradl
 # Common
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlin-logging = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = "kotlin-logging" }
-kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
@@ -45,13 +40,6 @@ lucene-core = { module = "org.apache.lucene:lucene-core", version.ref = "lucene"
 lucene-analysis-common = { module = "org.apache.lucene:lucene-analysis-common", version.ref = "lucene" }
 lucene-queries = { module = "org.apache.lucene:lucene-queries", version.ref = "lucene" }
 lucene-queryparser = { module = "org.apache.lucene:lucene-queryparser", version.ref = "lucene" }
-aws-s3 = { module = "software.amazon.awssdk:s3", version.ref = "aws-sdk" }
-aws-netty-nio-client = { module = "software.amazon.awssdk:netty-nio-client", version.ref = "aws-sdk" }
-jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
-netty-bom = { module = "io.netty:netty-bom", version.ref = "netty" }
-netty-transport = { module = "io.netty:netty-transport" }
-netty-codec-http = { module = "io.netty:netty-codec-http" }
-s3mock = { module = "io.findify:s3mock_2.13", version = "0.2.6" }
 apache-sshd = { module = "org.apache.sshd:apache-sshd", version = "2.20.1" }
 commons-cli = { module = "commons-cli:commons-cli", version = "1.11.0" }
 rhino = { module = "org.mozilla:rhino", version.ref = "rhino" }

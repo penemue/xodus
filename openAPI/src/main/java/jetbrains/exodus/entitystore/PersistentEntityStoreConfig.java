@@ -21,7 +21,6 @@ import jetbrains.exodus.ConfigSettingChangeListener;
 import jetbrains.exodus.ConfigurationStrategy;
 import jetbrains.exodus.ExodusException;
 import jetbrains.exodus.core.dataStructures.Pair;
-import jetbrains.exodus.entitystore.replication.PersistentEntityStoreReplicator;
 import jetbrains.exodus.env.Environment;
 import jetbrains.exodus.system.JVMConstants;
 import org.jetbrains.annotations.NotNull;
@@ -340,14 +339,6 @@ public class PersistentEntityStoreConfig extends AbstractConfig {
     public static final String MANAGEMENT_ENABLED = "exodus.entityStore.managementEnabled";
 
     /**
-     * If set to some value different from {@code null}, delegate replication to corresponding external service of provided value.
-     * <p>Mutable at runtime: no
-     *
-     * @see PersistentEntityStoreReplicator
-     */
-    public static final String REPLICATOR = "exodus.entityStore.replicator";
-
-    /**
      * Not for public use, for debugging and troubleshooting purposes. Default value is {@code false}.
      * <p>Mutable at runtime: no
      */
@@ -398,8 +389,7 @@ public class PersistentEntityStoreConfig extends AbstractConfig {
             new Pair(TRANSACTION_LINKS_CACHE_SIZE, 1024),
             new Pair(TRANSACTION_BLOB_STRINGS_CACHE_SIZE, 256),
             new Pair(GATHER_STATISTICS, true),
-            new Pair(MANAGEMENT_ENABLED, !JVMConstants.getIS_ANDROID()),
-            new Pair(REPLICATOR, null)
+            new Pair(MANAGEMENT_ENABLED, !JVMConstants.getIS_ANDROID())
         }, strategy);
     }
 
@@ -717,14 +707,6 @@ public class PersistentEntityStoreConfig extends AbstractConfig {
 
     public PersistentEntityStoreConfig setManagementEnabled(final boolean managementEnabled) {
         return setSetting(MANAGEMENT_ENABLED, managementEnabled && !JVMConstants.getIS_ANDROID());
-    }
-
-    public PersistentEntityStoreConfig setStoreReplicator(final PersistentEntityStoreReplicator replicator) {
-        return setSetting(REPLICATOR, replicator);
-    }
-
-    public PersistentEntityStoreReplicator getStoreReplicator() {
-        return (PersistentEntityStoreReplicator) getSetting(REPLICATOR);
     }
 
     private static int defaultEntityIterableCacheSize() {

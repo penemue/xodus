@@ -6,10 +6,7 @@ plugins {
 dependencies {
     implementation(project(":sshd"))
     implementation(project(":crypto"))
-    implementation(project(":multinode"))
     implementation(libs.sshj)
-    implementation(libs.aws.s3)
-    implementation(libs.aws.netty.nio.client)
 }
 
 // the shadow jar is a self-contained archive with all dependencies packed, it is published instead of the plain jar

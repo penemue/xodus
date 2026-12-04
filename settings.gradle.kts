@@ -27,7 +27,6 @@ include(
     "environment",
     "vfs",
     "lucene-directory",
-    "multinode",
     "entity-store",
     "query",
     "benchmarks",
