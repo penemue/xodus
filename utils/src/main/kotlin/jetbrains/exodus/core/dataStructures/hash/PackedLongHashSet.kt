@@ -65,12 +65,15 @@ class PackedLongHashSet(source: Collection<Long>? = null, loadFactor: Float = Ha
 
             private val longs = toLongArray()
             private var i = 0
+            private var canRemove = false
 
             override fun next(): Long {
                 return nextLong()
             }
 
             override fun remove() {
+                check(canRemove)
+                canRemove = false
                 remove(longs[i - 1])
             }
 
@@ -79,7 +82,7 @@ class PackedLongHashSet(source: Collection<Long>? = null, loadFactor: Float = Ha
             }
 
             override fun nextLong(): Long {
-                return longs[i++]
+                return longs[i++].also { canRemove = true }
             }
         }
     }

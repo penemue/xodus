@@ -16,7 +16,25 @@
  */
 package jetbrains.exodus.core.dataStructures.hash
 
+import org.junit.Assert
+import org.junit.Test
+
 class PackedLongHashSetTest : LongSetTest() {
 
     override fun newSet() = PackedLongHashSet()
+
+    @Test(expected = IllegalStateException::class)
+    fun testIteratorRemoveBeforeNext() {
+        PackedLongHashSet(listOf(1L)).iterator().remove()
+    }
+
+    @Test
+    fun testIteratorRemoveTwice() {
+        val set = PackedLongHashSet(listOf(1L, 2L))
+        val it = set.iterator()
+        it.next()
+        it.remove()
+        Assert.assertThrows(IllegalStateException::class.java) { it.remove() }
+        Assert.assertEquals(1, set.size)
+    }
 }
