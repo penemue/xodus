@@ -22,7 +22,7 @@ true [snapshot isolation](https://en.wikipedia.org/wiki/Snapshot_isolation).
 
 ## Hello Worlds!
 
-To start using Xodus, define dependencies:
+Xodus requires Java 25 or higher. To start using Xodus, define dependencies:
 ```xml
 <!-- in Maven project -->
 <dependency>
