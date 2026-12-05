@@ -28,14 +28,14 @@ class LongLongHashMap @JvmOverloads constructor(capacity: Int = 0, private val l
         init(capacity)
     }
 
-    override fun get(key: Long): Long? = getEntry(key)?.value
+    override fun get(key: Long): Long? = getEntry(key)?.longValue
 
     override fun put(key: Long, value: Long): Long? {
         table.let { table ->
             val index = HashUtil.indexFor(key, table.size, mask)
             var e = table[index]
             while (e != null) {
-                if (e.key == key) {
+                if (e.longKey == key) {
                     return e.setValue(value)
                 }
                 e = e.hashNext
@@ -59,7 +59,7 @@ class LongLongHashMap @JvmOverloads constructor(capacity: Int = 0, private val l
             val index = HashUtil.indexFor(key, table.size, mask)
             var e: Entry = table[index] ?: return null
             var last: Entry? = null
-            while (key != e.key) {
+            while (key != e.longKey) {
                 last = e
                 e = e.hashNext ?: return null
             }
@@ -69,7 +69,7 @@ class LongLongHashMap @JvmOverloads constructor(capacity: Int = 0, private val l
             } else {
                 last.hashNext = e.hashNext
             }
-            return e.value
+            return e.longValue
         }
     }
 
@@ -99,11 +99,11 @@ class LongLongHashMap @JvmOverloads constructor(capacity: Int = 0, private val l
             val index = HashUtil.indexFor(key, table.size, this.mask)
             var e = table[index]
             while (e != null) {
-                if (e.key == key) {
-                    val value = e.value
+                if (e.longKey == key) {
+                    val value = e.longValue
                     val result = (value and mask) == 0L
                     if (result) {
-                        e.value = value xor mask
+                        e.longValue = value xor mask
                     }
                     return result
                 }
@@ -129,14 +129,14 @@ class LongLongHashMap @JvmOverloads constructor(capacity: Int = 0, private val l
             val index = HashUtil.indexFor(key, table.size, this.mask)
             var e: Entry = table[index] ?: return false
             var last: Entry? = null
-            while (key != e.key) {
+            while (key != e.longKey) {
                 last = e
                 e = e.hashNext ?: return false
             }
-            val value = e.value
+            val value = e.longValue
             if (value and mask == 0L) return false
-            e.value = value xor mask
-            if (e.value == 0L) {
+            e.longValue = value xor mask
+            if (e.longValue == 0L) {
                 _size -= 1
                 if (last == null) {
                     table[index] = e.hashNext
@@ -148,12 +148,17 @@ class LongLongHashMap @JvmOverloads constructor(capacity: Int = 0, private val l
         }
     }
 
+    /**
+     * Returns the value by key, or `0` if there is no value.
+     */
+    internal fun getBits(key: Long): Long = getEntry(key)?.longValue ?: 0L
+
     private fun getEntry(key: Long): Entry? {
         val table = table
         val index = HashUtil.indexFor(key, table.size, mask)
         var e = table[index]
         while (e != null) {
-            if (e.key == key) {
+            if (e.longKey == key) {
                 return e
             }
             e = e.hashNext
@@ -176,22 +181,27 @@ class LongLongHashMap @JvmOverloads constructor(capacity: Int = 0, private val l
             val mask = mask
             while (entries.hasNext()) {
                 val e = entries.next() as Entry
-                val index = HashUtil.indexFor(e.key, length, mask)
+                val index = HashUtil.indexFor(e.longKey, length, mask)
                 e.hashNext = table[index]
                 table[index] = e
             }
         }
     }
 
-    private class Entry(override val key: Long, override var value: Long) : MutableMap.MutableEntry<Long?, Long> {
+    private class Entry(@JvmField val longKey: Long, @JvmField var longValue: Long) : MutableMap.MutableEntry<Long?, Long> {
 
+        @JvmField
         var hashNext: Entry? = null
 
-        override fun setValue(newValue: Long) = value.also { value = newValue }
+        override val key: Long get() = longKey
 
-        override fun equals(other: Any?) = other is Map.Entry<*, *> && other.key == key && other.value == value
+        override val value: Long get() = longValue
 
-        override fun hashCode() = key.hashCode() xor value.hashCode()
+        override fun setValue(newValue: Long) = longValue.also { longValue = newValue }
+
+        override fun equals(other: Any?) = other is Map.Entry<*, *> && other.key == longKey && other.value == longValue
+
+        override fun hashCode() = longKey.hashCode() xor longValue.hashCode()
     }
 
     private inner class HashIterator internal constructor() : HashMapIterator() {
@@ -208,7 +218,7 @@ class LongLongHashMap @JvmOverloads constructor(capacity: Int = 0, private val l
         public override fun hasNext() = e != null
 
         public override fun remove() {
-            this@LongLongHashMap.remove(checkNotNull(last).key)
+            this@LongLongHashMap.remove(checkNotNull(last).longKey)
             last = null
         }
 

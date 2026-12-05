@@ -36,10 +36,7 @@ class PackedLongHashSet(source: Collection<Long>? = null, loadFactor: Float = Ha
             return count
         }
 
-    override fun contains(element: Long): Boolean {
-        val v = map[element.key]
-        return v != null && v and masks[element.bit] != 0L
-    }
+    override fun contains(element: Long): Boolean = map.getBits(element.key) and masks[element.bit] != 0L
 
     override fun add(element: Long): Boolean {
         val key = element.key
