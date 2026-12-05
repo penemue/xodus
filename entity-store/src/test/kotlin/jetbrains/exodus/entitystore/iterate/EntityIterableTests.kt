@@ -44,6 +44,29 @@ class EntityIterableTests : EntityStoreTestBase() {
         Assert.assertEquals(100, i.toLong())
     }
 
+    fun testQueryCancellingPolicyIsCheckedWithinCheckPeriod() {
+        val txn = storeTransaction
+        repeat(1000) { txn.newEntity("Issue") }
+        txn.flush()
+        txn.queryCancellingPolicy = object : QueryCancellingPolicy {
+            override fun needToCancel() = true
+            override fun doCancel() = throw QueryCancelledException()
+        }
+        try {
+            val iterator = txn.getAll("Issue").iterator()
+            var nextIdCalls = 0
+            Assert.assertThrows(QueryCancelledException::class.java) {
+                while (iterator.hasNext()) {
+                    ++nextIdCalls
+                    iterator.nextId()
+                }
+            }
+            Assert.assertTrue("nextId() was called $nextIdCalls times", nextIdCalls <= 512)
+        } finally {
+            txn.queryCancellingPolicy = null
+        }
+    }
+
     fun testNestedIterateAllEntities() {
         val txn = storeTransaction
         for (i in 0..19) {
@@ -898,3 +921,5 @@ class EntityIterableTests : EntityStoreTestBase() {
     private fun EntityIterable.selectMany(linkName: String) =
             (this as EntityIterableBase).selectMany(linkName)
 }
+
+private class QueryCancelledException : RuntimeException()

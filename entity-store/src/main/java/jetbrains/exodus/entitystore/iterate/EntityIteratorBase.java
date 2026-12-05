@@ -22,8 +22,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.NoSuchElementException;
+import java.util.concurrent.ThreadLocalRandom;
 
-@SuppressWarnings({"AssignmentToStaticFieldFromInstanceMethod"})
 public abstract class EntityIteratorBase implements EntityIterator {
 
     public static final EntityIteratorBase EMPTY;
@@ -48,8 +48,6 @@ public abstract class EntityIteratorBase implements EntityIterator {
         };
     }
 
-    private static int nextIdCounter = 0;
-
     @NotNull
     private final EntityIterableBase iterable;
     private boolean finished;
@@ -57,12 +55,15 @@ public abstract class EntityIteratorBase implements EntityIterator {
     private Cursor cursor;
     @Nullable
     private QueryCancellingPolicy queryCancellingPolicy;
+    private int nextIdCounter;
 
     protected EntityIteratorBase(@NotNull final EntityIterableBase iterable) {
         this.iterable = iterable;
         cursor = null;
         finished = iterable == EntityIterableBase.EMPTY;
         disposed = false;
+        // a random start spreads QueryCancellingPolicy checks over iterators shorter than the check period
+        nextIdCounter = ThreadLocalRandom.current().nextInt();
     }
 
     @NotNull
