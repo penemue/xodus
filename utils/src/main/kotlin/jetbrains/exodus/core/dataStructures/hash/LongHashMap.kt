@@ -75,8 +75,8 @@ class LongHashMap<V> @JvmOverloads constructor(capacity: Int = 0, private val lo
     }
 
     @Suppress("UNCHECKED_CAST")
-    override fun getEntry(key: Any): MutableMap.MutableEntry<Long, V>? {
-        return getEntry((key as Long).toLong()) as MutableMap.MutableEntry<Long, V>?
+    override fun getEntry(key: Any?): MutableMap.MutableEntry<Long, V>? {
+        return (key as? Long)?.let { getEntry(it) } as MutableMap.MutableEntry<Long, V>?
     }
 
     override fun init(capacity: Int) {
@@ -131,6 +131,10 @@ class LongHashMap<V> @JvmOverloads constructor(capacity: Int = 0, private val lo
         var hashNext: Entry<V>? = null
 
         override fun setValue(newValue: V) = value.also { value = newValue }
+
+        override fun equals(other: Any?) = other is Map.Entry<*, *> && other.key == key && other.value == value
+
+        override fun hashCode() = key.hashCode() xor value.hashCode()
     }
 
     private inner class HashIterator internal constructor() : HashMapIterator() {
