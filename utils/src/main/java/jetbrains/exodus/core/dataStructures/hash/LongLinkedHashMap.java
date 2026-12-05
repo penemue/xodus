@@ -19,6 +19,7 @@ package jetbrains.exodus.core.dataStructures.hash;
 import jetbrains.exodus.util.MathUtil;
 
 import java.util.Map;
+import java.util.Objects;
 
 public class LongLinkedHashMap<V> extends AbstractHashMap<Long, V> {
 
@@ -115,7 +116,7 @@ public class LongLinkedHashMap<V> extends AbstractHashMap<Long, V> {
 
     @Override
     public V remove(Object key) {
-        return remove(((Long) key).longValue());
+        return key instanceof Long k ? remove(k.longValue()) : null;
     }
 
 
@@ -125,7 +126,7 @@ public class LongLinkedHashMap<V> extends AbstractHashMap<Long, V> {
 
     @Override
     protected Map.Entry<Long, V> getEntry(Object key) {
-        return getEntry(((Long) key).longValue());
+        return key instanceof Long k ? getEntry(k.longValue()) : null;
     }
 
     @Override
@@ -240,6 +241,16 @@ public class LongLinkedHashMap<V> extends AbstractHashMap<Long, V> {
             final V result = this.value;
             this.value = value;
             return result;
+        }
+
+        @Override
+        public boolean equals(final Object o) {
+            return o instanceof Map.Entry<?, ?> e && e.getKey() instanceof Long k && k == key && Objects.equals(value, e.getValue());
+        }
+
+        @Override
+        public int hashCode() {
+            return Long.hashCode(key) ^ Objects.hashCode(value);
         }
     }
 
