@@ -19,7 +19,7 @@ package jetbrains.exodus.env;
 import jetbrains.exodus.ArrayByteIterable;
 import jetbrains.exodus.ByteIterable;
 import jetbrains.exodus.core.dataStructures.ConcurrentLongObjectCache;
-import jetbrains.exodus.core.dataStructures.NoHitRateCounter;
+import jetbrains.exodus.core.dataStructures.LockedHitRateCounter;
 import jetbrains.exodus.core.dataStructures.SoftConcurrentLongObjectCache;
 import jetbrains.exodus.core.execution.SharedTimer;
 import org.jetbrains.annotations.NotNull;
@@ -38,11 +38,11 @@ class StoreGetCache {
     private final int maxValueSize;
 
     StoreGetCache(final int cacheSize, final int minTreeSize, final int maxValueSize) {
-        cache = new SoftConcurrentLongObjectCache<ValueEntry>(cacheSize) {
+        cache = new SoftConcurrentLongObjectCache<>(cacheSize) {
             @NotNull
             @Override
             protected ConcurrentLongObjectCache<ValueEntry> newChunk(int chunkSize) {
-                return new ConcurrentLongObjectCache<ValueEntry>(chunkSize, SINGLE_CHUNK_GENERATIONS, NoHitRateCounter.INSTANCE) {
+                return new ConcurrentLongObjectCache<>(chunkSize, SINGLE_CHUNK_GENERATIONS, new LockedHitRateCounter()) {
                     @Nullable
                     @Override
                     protected SharedTimer.ExpirablePeriodicTask getCacheAdjuster() {

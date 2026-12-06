@@ -28,7 +28,7 @@ public class SoftLongObjectCache<V> extends SoftLongObjectCacheBase<V> {
     @NotNull
     @Override
     protected LongObjectCache<V> newChunk(final int chunkSize) {
-        return new LongObjectCache<V>(chunkSize, LongObjectCache.DEFAULT_SECOND_GENERATION_QUEUE_SIZE_RATIO, NoHitRateCounter.INSTANCE) {
+        return new LongObjectCache<V>(chunkSize, LongObjectCache.DEFAULT_SECOND_GENERATION_QUEUE_SIZE_RATIO, new LockedHitRateCounter()) {
             @Override
             protected SharedTimer.ExpirablePeriodicTask getCacheAdjuster() {
                 return null;

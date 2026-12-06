@@ -48,18 +48,6 @@ class HitRateCounterTest {
     }
 
     @Test
-    fun testNoCounterCountsNothing() {
-        repeat(10) {
-            NoHitRateCounter.incAttempts()
-            NoHitRateCounter.incHits()
-        }
-        NoHitRateCounter.attempts = 5
-        NoHitRateCounter.adjust()
-        Assert.assertEquals(0, NoHitRateCounter.attempts)
-        Assert.assertEquals(0, NoHitRateCounter.hits)
-    }
-
-    @Test
     fun testPersistentCacheVersionsShareCounter() {
         val cache = PersistentObjectCache<Int, String>(100)
         cache.cacheObject(1, "1")

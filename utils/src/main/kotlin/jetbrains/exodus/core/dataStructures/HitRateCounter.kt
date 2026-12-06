@@ -44,24 +44,6 @@ sealed interface HitRateCounter {
 }
 
 /**
- * A counter that counts nothing.
- */
-object NoHitRateCounter : HitRateCounter {
-
-    override var attempts
-        get() = 0
-        set(_) {}
-
-    override var hits
-        get() = 0
-        set(_) {}
-
-    override fun incAttempts() {}
-
-    override fun incHits() {}
-}
-
-/**
  * Counts of a cache that counts lookups under its own lock.
  */
 class LockedHitRateCounter : HitRateCounter {

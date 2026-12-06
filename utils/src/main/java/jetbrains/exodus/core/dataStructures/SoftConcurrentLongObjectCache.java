@@ -37,7 +37,7 @@ public class SoftConcurrentLongObjectCache<V> extends SoftLongObjectCacheBase<V>
     @NotNull
     @Override
     protected ConcurrentLongObjectCache<V> newChunk(final int chunkSize) {
-        return new ConcurrentLongObjectCache<V>(chunkSize, generationCount, NoHitRateCounter.INSTANCE) {
+        return new ConcurrentLongObjectCache<V>(chunkSize, generationCount, new LockedHitRateCounter()) {
             @Override
             protected SharedTimer.ExpirablePeriodicTask getCacheAdjuster() {
                 return null;
