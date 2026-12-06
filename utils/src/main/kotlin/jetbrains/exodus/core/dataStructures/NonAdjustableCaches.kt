@@ -20,22 +20,25 @@ import jetbrains.exodus.core.execution.SharedTimer
 
 
 class NonAdjustableConcurrentObjectCache<K, V> @JvmOverloads constructor(size: Int = DEFAULT_SIZE,
-                                                                         numberOfGenerations: Int = DEFAULT_NUMBER_OF_GENERATIONS)
-    : ConcurrentObjectCache<K, V>(size, numberOfGenerations) {
+                                                                         numberOfGenerations: Int = DEFAULT_NUMBER_OF_GENERATIONS,
+                                                                         counter: HitRateCounter = ConcurrentHitRateCounter())
+    : ConcurrentObjectCache<K, V>(size, numberOfGenerations, counter) {
 
     override fun getCacheAdjuster(): SharedTimer.ExpirablePeriodicTask? = null
 }
 
 class NonAdjustableConcurrentLongObjectCache<V> @JvmOverloads constructor(size: Int = DEFAULT_SIZE,
-                                                                          numberOfGenerations: Int = DEFAULT_NUMBER_OF_GENERATIONS)
-    : ConcurrentLongObjectCache<V>(size, numberOfGenerations) {
+                                                                          numberOfGenerations: Int = DEFAULT_NUMBER_OF_GENERATIONS,
+                                                                          counter: HitRateCounter = ConcurrentHitRateCounter())
+    : ConcurrentLongObjectCache<V>(size, numberOfGenerations, counter) {
 
     override fun getCacheAdjuster(): SharedTimer.ExpirablePeriodicTask? = null
 }
 
 class NonAdjustableConcurrentIntObjectCache<V> @JvmOverloads constructor(size: Int = DEFAULT_SIZE,
-                                                                         numberOfGenerations: Int = DEFAULT_NUMBER_OF_GENERATIONS)
-    : ConcurrentIntObjectCache<V>(size, numberOfGenerations) {
+                                                                         numberOfGenerations: Int = DEFAULT_NUMBER_OF_GENERATIONS,
+                                                                         counter: HitRateCounter = ConcurrentHitRateCounter())
+    : ConcurrentIntObjectCache<V>(size, numberOfGenerations, counter) {
 
     override fun getCacheAdjuster(): SharedTimer.ExpirablePeriodicTask? = null
 }

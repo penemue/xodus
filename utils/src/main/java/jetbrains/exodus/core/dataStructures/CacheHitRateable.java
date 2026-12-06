@@ -24,17 +24,29 @@ import java.lang.ref.WeakReference;
 
 public abstract class CacheHitRateable {
 
+    @NotNull
+    private final HitRateCounter counter;
     @Nullable
     private final SharedTimer.ExpirablePeriodicTask cacheAdjuster;
-    private int attempts;
-    private int hits;
 
     protected CacheHitRateable() {
-        attempts = hits = 0;
+        this(new LockedHitRateCounter());
+    }
+
+    protected CacheHitRateable(@NotNull final HitRateCounter counter) {
+        this.counter = counter;
         cacheAdjuster = getCacheAdjuster();
         if (cacheAdjuster != null) {
             SharedTimer.registerPeriodicTask(cacheAdjuster);
         }
+    }
+
+    /**
+     * Creates a version of the source cache that shares its counter. The version registers no cache adjuster.
+     */
+    protected CacheHitRateable(@NotNull final CacheHitRateable source) {
+        counter = source.counter;
+        cacheAdjuster = null;
     }
 
     public void close() {
@@ -44,24 +56,24 @@ public abstract class CacheHitRateable {
     }
 
     public int getAttempts() {
-        return attempts;
+        return counter.getAttempts();
     }
 
     public void setAttempts(final int attempts) {
-        this.attempts = attempts;
+        counter.setAttempts(attempts);
     }
 
     public int getHits() {
-        return hits;
+        return counter.getHits();
     }
 
     public void setHits(final int hits) {
-        this.hits = hits;
+        counter.setHits(hits);
     }
 
     public float hitRate() {
-        final int hits = this.hits;
-        int attempts = this.attempts;
+        final int hits = counter.getHits();
+        int attempts = counter.getAttempts();
         // due to lack of thread-safety there can appear not that consistent results
         if (hits > attempts) {
             attempts = hits;
@@ -70,29 +82,28 @@ public abstract class CacheHitRateable {
     }
 
     protected void incAttempts() {
-        ++attempts;
+        counter.incAttempts();
     }
 
     protected void incHits() {
-        ++hits;
+        counter.incHits();
     }
 
     public void adjustHitRate() {
-        final int hits = this.hits;
-        int attempts = this.attempts;
-        // due to lack of thread-safety there can appear not that consistent results
-        if (hits > attempts) {
-            attempts = hits;
-        }
-        if (attempts > 256) {
-            this.attempts = (attempts + 1) >> 1;
-            this.hits = (hits + 1) >> 1;
-        }
+        counter.adjust();
     }
 
     @Nullable
     protected SharedTimer.ExpirablePeriodicTask getCacheAdjuster() {
         return new CacheAdjuster(this);
+    }
+
+    /**
+     * Returns an adjuster that adjusts the counter without the cache and expires with the counter.
+     */
+    @NotNull
+    protected SharedTimer.ExpirablePeriodicTask getCounterAdjuster() {
+        return new CounterAdjuster(counter);
     }
 
     private static class CacheAdjuster implements SharedTimer.ExpirablePeriodicTask {
@@ -113,6 +124,28 @@ public abstract class CacheHitRateable {
             final CacheHitRateable cache = cacheRef.get();
             if (cache != null) {
                 cache.adjustHitRate();
+            }
+        }
+    }
+
+    private static class CounterAdjuster implements SharedTimer.ExpirablePeriodicTask {
+
+        private final WeakReference<HitRateCounter> counterRef;
+
+        private CounterAdjuster(@NotNull final HitRateCounter counter) {
+            counterRef = new WeakReference<>(counter);
+        }
+
+        @Override
+        public boolean isExpired() {
+            return counterRef.get() == null;
+        }
+
+        @Override
+        public void run() {
+            final HitRateCounter counter = counterRef.get();
+            if (counter != null) {
+                counter.adjust();
             }
         }
     }

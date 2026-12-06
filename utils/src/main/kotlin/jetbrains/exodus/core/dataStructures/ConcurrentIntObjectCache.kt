@@ -23,7 +23,8 @@ import jetbrains.exodus.util.MathUtil
 
 open class ConcurrentIntObjectCache<V>
 @JvmOverloads constructor(size: Int = DEFAULT_SIZE,
-                          private val numberOfGenerations: Int = DEFAULT_NUMBER_OF_GENERATIONS) : IntObjectCacheBase<V>(size) {
+                          private val numberOfGenerations: Int = DEFAULT_NUMBER_OF_GENERATIONS,
+                          counter: HitRateCounter = ConcurrentHitRateCounter()) : IntObjectCacheBase<V>(size, counter) {
 
     companion object {
         const val DEFAULT_NUMBER_OF_GENERATIONS = 3

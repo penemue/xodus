@@ -19,7 +19,10 @@ package jetbrains.exodus.core.dataStructures
 import java.io.Closeable
 import kotlin.math.max
 
-abstract class LongObjectCacheBase<V> protected constructor(size: Int) : CacheHitRateable() {
+abstract class LongObjectCacheBase<V> @JvmOverloads protected constructor(
+    size: Int,
+    counter: HitRateCounter = LockedHitRateCounter()
+) : CacheHitRateable(counter) {
 
     companion object {
         const val DEFAULT_SIZE = 8192

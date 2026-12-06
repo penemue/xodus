@@ -40,7 +40,11 @@ public class ConcurrentObjectCache<K, V> extends ObjectCacheBase<K, V> {
     }
 
     public ConcurrentObjectCache(final int size, final int numberOfGenerations) {
-        super(size);
+        this(size, numberOfGenerations, new ConcurrentHitRateCounter());
+    }
+
+    public ConcurrentObjectCache(final int size, final int numberOfGenerations, @NotNull final HitRateCounter counter) {
+        super(size, counter);
         this.numberOfGenerations = numberOfGenerations;
         generationSize = HashUtil.getFloorPrime(size / numberOfGenerations);
         mask = (1 << MathUtil.integerLogarithm(generationSize)) - 1;

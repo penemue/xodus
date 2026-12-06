@@ -35,7 +35,7 @@ public abstract class SoftLongObjectCacheBase<V> extends LongObjectCacheBase<V> 
     }
 
     public SoftLongObjectCacheBase(int cacheSize) {
-        super(cacheSize);
+        super(cacheSize, new ConcurrentHitRateCounter());
         if (cacheSize < MIN_SIZE) {
             cacheSize = MIN_SIZE;
         }

@@ -45,8 +45,12 @@ public class ObjectCache<K, V> extends ObjectCacheBase<K, V> {
         this(cacheSize, DEFAULT_SECOND_GENERATION_QUEUE_SIZE_RATIO);
     }
 
-    public ObjectCache(final int cacheSize, float secondGenSizeRatio) {
-        super(cacheSize);
+    public ObjectCache(final int cacheSize, final float secondGenSizeRatio) {
+        this(cacheSize, secondGenSizeRatio, new LockedHitRateCounter());
+    }
+
+    public ObjectCache(final int cacheSize, float secondGenSizeRatio, @NotNull final HitRateCounter counter) {
+        super(cacheSize, counter);
         lock = new ReentrantLock();
         if (secondGenSizeRatio < 0.05f) {
             secondGenSizeRatio = 0.05f;

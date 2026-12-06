@@ -22,6 +22,7 @@ import jetbrains.exodus.OutOfDiskSpaceException;
 import jetbrains.exodus.bindings.IntegerBinding;
 import jetbrains.exodus.bindings.LongBinding;
 import jetbrains.exodus.core.dataStructures.FakeObjectCache;
+import jetbrains.exodus.core.dataStructures.LockedHitRateCounter;
 import jetbrains.exodus.core.dataStructures.NonAdjustableConcurrentObjectCache;
 import jetbrains.exodus.core.dataStructures.ObjectCacheBase;
 import jetbrains.exodus.core.dataStructures.ObjectCacheDecorator;
@@ -1358,7 +1359,7 @@ public class PersistentStoreTransaction implements StoreTransaction, TxnGetterSt
 
         @Override
         protected ObjectCacheBase<PropertyId, V> createdDecorated() {
-            return new NonAdjustableConcurrentObjectCache<>(size(), LOCAL_CACHE_GENERATIONS);
+            return new NonAdjustableConcurrentObjectCache<>(size(), LOCAL_CACHE_GENERATIONS, new LockedHitRateCounter());
         }
     }
 }

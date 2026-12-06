@@ -17,10 +17,12 @@
 package jetbrains.exodus.core.dataStructures.persistent;
 
 import jetbrains.exodus.core.dataStructures.CacheHitRateable;
+import jetbrains.exodus.core.dataStructures.ConcurrentHitRateCounter;
 import jetbrains.exodus.core.dataStructures.ObjectCacheBase;
 import jetbrains.exodus.core.dataStructures.Pair;
 import jetbrains.exodus.core.dataStructures.hash.ObjectProcedure;
 import jetbrains.exodus.core.dataStructures.hash.PairProcedure;
+import jetbrains.exodus.core.execution.SharedTimer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,6 +48,7 @@ public class PersistentObjectCache<K, V> extends CacheHitRateable {
     }
 
     public PersistentObjectCache(final int size, float secondGenSizeRatio) {
+        super(new ConcurrentHitRateCounter());
         this.size = size < ObjectCacheBase.MIN_SIZE ? ObjectCacheBase.MIN_SIZE : size;
         if (secondGenSizeRatio < 0.05f) {
             secondGenSizeRatio = 0.05f;
@@ -58,12 +61,23 @@ public class PersistentObjectCache<K, V> extends CacheHitRateable {
     }
 
     protected PersistentObjectCache(@NotNull final PersistentObjectCache<K, V> source, @Nullable final EvictListener<K, V> listener) {
+        super(source);
         size = source.size;
         firstGenSizeBound = source.firstGenSizeBound;
         secondGenSizeBound = source.secondGenSizeBound;
         root = new AtomicReference<>(Root.getClone(source.root.get(), listener, firstGenSizeBound, secondGenSizeBound));
-        setAttempts(source.getAttempts());
-        setHits(source.getHits());
+    }
+
+    @Override
+    protected SharedTimer.ExpirablePeriodicTask getCacheAdjuster() {
+        return getCounterAdjuster();
+    }
+
+    /**
+     * Does nothing: the cache adjuster is shared by all versions of the cache and expires with their counter.
+     */
+    @Override
+    public void close() {
     }
 
     public void clear() {

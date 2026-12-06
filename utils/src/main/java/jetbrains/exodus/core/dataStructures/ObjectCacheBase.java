@@ -35,6 +35,11 @@ public abstract class ObjectCacheBase<K, V> extends CacheHitRateable {
         this.size = Math.max(MIN_SIZE, size);
     }
 
+    protected ObjectCacheBase(final int size, @NotNull final HitRateCounter counter) {
+        super(counter);
+        this.size = Math.max(MIN_SIZE, size);
+    }
+
     public boolean isEmpty() {
         return count() == 0;
     }

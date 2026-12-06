@@ -30,7 +30,7 @@ public abstract class SoftObjectCacheBase<K, V> extends ObjectCacheBase<K, V> {
     private final SoftReference<ObjectCacheBase<K, V>>[] chunks;
 
     SoftObjectCacheBase(int cacheSize) {
-        super(cacheSize);
+        super(cacheSize, new ConcurrentHitRateCounter());
         if (cacheSize < MIN_SIZE) {
             cacheSize = MIN_SIZE;
         }
