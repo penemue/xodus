@@ -60,13 +60,13 @@ open class BitmapImpl(open val store: StoreImpl) : Bitmap {
 
     override fun getFirst(txn: Transaction): Long {
         return iterator(txn).use {
-            if (it.hasNext()) it.next() else -1L
+            if (it.hasNext()) it.nextLong() else NO_BIT
         }
     }
 
     override fun getLast(txn: Transaction): Long {
         return reverseIterator(txn).use {
-            if (it.hasNext()) it.next() else -1L
+            if (it.hasNext()) it.nextLong() else NO_BIT
         }
     }
 

@@ -150,7 +150,7 @@ class EntitiesOfTypeRangeIterable(
         private fun checkNext() {
             next = null
             if (it.hasNext()) {
-                it.next().let { localId ->
+                it.nextLong().let { localId ->
                     if (max >= localId) {
                         next = PersistentEntityId(entityTypeId, localId)
                     }

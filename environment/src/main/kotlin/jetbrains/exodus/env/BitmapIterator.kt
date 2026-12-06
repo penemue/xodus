@@ -23,6 +23,8 @@ import jetbrains.exodus.env.BitmapImpl.Companion.asEntry
 import jetbrains.exodus.env.BitmapImpl.Companion.asLong
 import java.io.Closeable
 
+internal const val NO_BIT = -1L
+
 class BitmapIterator(
     val txn: Transaction,
     var store: StoreImpl,
@@ -30,8 +32,8 @@ class BitmapIterator(
 ) : LongIterator, Closeable {
 
     val cursor: Cursor = store.openCursor(txn)
-    private var current: Long? = null
-    private var next: Long? = null
+    private var current = NO_BIT
+    private var next = NO_BIT
     private var key = 0L
     private var value = 0L
     private var bitIndex = 1
@@ -43,7 +45,8 @@ class BitmapIterator(
     }
 
     override fun remove() {
-        current?.let { current ->
+        val current = current
+        if (current != NO_BIT) {
             val keyEntry = LongBinding.longToCompressedEntry(current.key)
             val bitmap = store.get(txn, keyEntry)?.asLong ?: 0L
             (bitmap xor (1L shl current.index)).let {
@@ -53,28 +56,27 @@ class BitmapIterator(
                     store.put(txn, keyEntry, it.asEntry)
                 }
             }
-            this.current = null
+            this.current = NO_BIT
             return
         }
         throw IllegalStateException()
     }
 
     override fun hasNext(): Boolean {
-        if (next == null) {
+        if (next == NO_BIT) {
             setNext()
         }
-        return next != null
+        return next != NO_BIT
     }
 
     override fun next(): Long = nextLong()
 
     override fun nextLong(): Long {
         if (hasNext()) {
-            current = next
-            next?.also {
-                setNext()
-                return it
-            }
+            val result = next
+            current = result
+            setNext()
+            return result
         }
         throw NoSuchElementException()
     }
@@ -93,7 +95,7 @@ class BitmapIterator(
             next = (key shl 6) + bitIndex
             value -= 1L shl bitIndex
         } else {
-            next = null
+            next = NO_BIT
             cursor.close()
         }
     }
