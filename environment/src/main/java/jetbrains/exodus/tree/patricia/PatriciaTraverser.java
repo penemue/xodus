@@ -16,19 +16,21 @@
  */
 package jetbrains.exodus.tree.patricia;
 
+import jetbrains.exodus.ArrayByteIterable;
 import jetbrains.exodus.ByteIterable;
-import jetbrains.exodus.ByteIterableBase;
 import jetbrains.exodus.ByteIterator;
 import jetbrains.exodus.tree.INode;
 import jetbrains.exodus.tree.MutableTreeRoot;
 import jetbrains.exodus.tree.TreeTraverser;
-import jetbrains.exodus.util.LightOutputStream;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Arrays;
 
 class PatriciaTraverser implements TreeTraverser {
 
     private static final int INITIAL_STACK_CAPACITY = 8;
+    private static final int INITIAL_PREFIX_CAPACITY = 32;
 
     @NotNull
     private final PatriciaTreeBase tree;
@@ -42,6 +44,10 @@ class PatriciaTraverser implements TreeTraverser {
     ChildReference currentChild;
     @Nullable
     NodeChildrenIterator currentIterator;
+    // the bytes that the first prefixLevels levels of the stack add to the key, prefixEnds[i] is the end of level i
+    private byte[] prefix = new byte[INITIAL_PREFIX_CAPACITY];
+    private int[] prefixEnds = new int[INITIAL_STACK_CAPACITY];
+    private int prefixLevels;
 
     PatriciaTraverser(@NotNull final PatriciaTreeBase tree, @NotNull final NodeBase currentNode) {
         this.tree = tree;
@@ -98,13 +104,64 @@ class PatriciaTraverser implements TreeTraverser {
         if (top == 0) {
             return currentNode.hasValue() ? currentNode.keySequence : ByteIterable.EMPTY;
         }
-        final LightOutputStream output = new LightOutputStream(7);
-        for (int i = 0; i < top; ++i) {
-            ByteIterableBase.fillBytes(stack[i].getKey(), output);
-            output.write(stack[i].getNode().firstByte); // seems that firstByte isn't mutated
+        if (prefixLevels < top) {
+            buildPrefix();
         }
-        ByteIterableBase.fillBytes(currentNode.keySequence, output);
-        return output.asArrayByteIterable();
+        final int prefixLength = prefixEnds[top - 1];
+        final ByteIterable currentKey = currentNode.keySequence;
+        final int currentKeyLength = currentKey.getLength();
+        final byte[] bytes = new byte[prefixLength + currentKeyLength];
+        System.arraycopy(prefix, 0, bytes, 0, prefixLength);
+        if (currentKeyLength > 0) {
+            copyKey(currentKey, bytes, prefixLength, currentKeyLength);
+        }
+        return new ArrayByteIterable(bytes);
+    }
+
+    private void buildPrefix() {
+        if (prefixEnds.length < top) {
+            prefixEnds = Arrays.copyOf(prefixEnds, stack.length);
+        }
+        int length = prefixLevels == 0 ? 0 : prefixEnds[prefixLevels - 1];
+        for (int i = prefixLevels; i < top; ++i) {
+            final NodeChildrenIterator itr = stack[i];
+            final ByteIterable key = itr.getKey();
+            final int keyLength = key.getLength();
+            if (prefix.length < length + keyLength + 1) {
+                prefix = Arrays.copyOf(prefix, Math.max(prefix.length << 1, length + keyLength + 1));
+            }
+            if (keyLength > 0) {
+                copyKey(key, prefix, length, keyLength);
+                length += keyLength;
+            }
+            prefix[length++] = itr.getNode().firstByte; // seems that firstByte isn't mutated
+            prefixEnds[i] = length;
+        }
+        prefixLevels = top;
+    }
+
+    // getBytesUnsafe() of a key read from the log may replace its contents, which other cursors can be reading
+    private static void copyKey(@NotNull final ByteIterable key,
+                                final byte[] destination,
+                                final int offset,
+                                final int length) {
+        if (key instanceof ArrayByteIterable) {
+            System.arraycopy(key.getBytesUnsafe(), 0, destination, offset, length);
+        } else {
+            final ByteIterator it = key.iterator();
+            for (int i = offset; i < offset + length; ++i) {
+                destination[i] = it.next();
+            }
+        }
+    }
+
+    /**
+     * Must be called whenever the stack loses levels or an iterator at a level below {@code levels} changes.
+     */
+    void invalidatePrefix(final int levels) {
+        if (prefixLevels > levels) {
+            prefixLevels = levels;
+        }
     }
 
     @NotNull
@@ -125,6 +182,7 @@ class PatriciaTraverser implements TreeTraverser {
     @Override
     public void moveUp() {
         --top;
+        invalidatePrefix(top);
         final NodeChildrenIterator topItr = stack[top];
         setCurrentNode(topItr.getParentNode());
         currentIterator = topItr;
@@ -203,6 +261,7 @@ class PatriciaTraverser implements TreeTraverser {
     @Override
     public void reset(@NotNull MutableTreeRoot root) {
         top = 0;
+        invalidatePrefix(0);
         setCurrentNode((NodeBase) root);
         getItr();
     }
@@ -240,6 +299,7 @@ class PatriciaTraverser implements TreeTraverser {
             getItr();
             stack = tmp;
             top = depth;
+            invalidatePrefix(0);
             return true;
         }
         return false;
@@ -277,6 +337,7 @@ class PatriciaTraverser implements TreeTraverser {
                     getItr();
                     stack = tmp;
                     top = depth;
+                    invalidatePrefix(0);
                     return true;
                 }
                 return false;
@@ -333,6 +394,7 @@ class PatriciaTraverser implements TreeTraverser {
         getItr();
         stack = tmp;
         top = depth;
+        invalidatePrefix(0);
         return true;
     }
 

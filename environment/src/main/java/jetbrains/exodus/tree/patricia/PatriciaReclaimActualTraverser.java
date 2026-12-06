@@ -32,6 +32,7 @@ final class PatriciaReclaimActualTraverser extends PatriciaTraverser {
 
     void popAndMutate() {
         --top;
+        invalidatePrefix(top);
         final NodeChildrenIterator topItr = stack[top];
         final NodeBase parentNode = topItr.getParentNode();
         if (currentNode.isMutable()) {
