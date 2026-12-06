@@ -20,7 +20,6 @@ import jetbrains.exodus.ArrayByteIterable
 import jetbrains.exodus.ByteIterable
 import jetbrains.exodus.bindings.LongBinding
 import jetbrains.exodus.bindings.LongBinding.compressedEntryToLong
-import jetbrains.exodus.core.dataStructures.hash.LongHashMap
 
 private typealias Bit = Long
 
@@ -127,28 +126,18 @@ open class BitmapImpl(open val store: StoreImpl) : Bitmap {
     companion object {
 
         private const val ALL_ONES = -1L
-        private val SINGLE_ZEROS = LongHashMap<Int>()
-        private val SINGLE_ONES = LongHashMap<Int>()
-
-        init {
-            var bit = 1L
-            for (i in 0..63) {
-                SINGLE_ONES[bit] = i
-                SINGLE_ZEROS[ALL_ONES xor bit] = i
-                bit = bit shl 1
-            }
-        }
 
         internal val Long.asEntry: ByteIterable
             get() {
                 if (this == ALL_ONES) {
                     return ArrayByteIterable(byteArrayOf(0))
                 }
-                SINGLE_ONES[this]?.let { bit ->
-                    return ArrayByteIterable(byteArrayOf((bit + 1).toByte()))
+                if (countOneBits() == 1) {
+                    return ArrayByteIterable(byteArrayOf((countTrailingZeroBits() + 1).toByte()))
                 }
-                SINGLE_ZEROS[this]?.let { bit ->
-                    return ArrayByteIterable(byteArrayOf((bit + Long.SIZE_BITS + 1).toByte()))
+                val inverted = inv()
+                if (inverted.countOneBits() == 1) {
+                    return ArrayByteIterable(byteArrayOf((inverted.countTrailingZeroBits() + Long.SIZE_BITS + 1).toByte()))
                 }
                 return LongBinding.longToEntry(this)
             }
