@@ -22,23 +22,30 @@ internal fun skipTail(source: LongIterator, key: Long): LongIterator = SkipLessT
 
 private class SkipLessThanLongIterator(private val source: LongIterator, private val key: Long) : LongIterator {
 
-    private var next: Long? = fetchNext()
+    private var next = 0L
+    private var hasNext = fetchNext()
 
-    override fun hasNext() = next != null
+    override fun hasNext() = hasNext
 
-    override fun nextLong() = (next ?: throw NoSuchElementException()).also { next = fetchNext() }
+    override fun nextLong(): Long {
+        if (!hasNext) {
+            throw NoSuchElementException()
+        }
+        return next.also { hasNext = fetchNext() }
+    }
 
     override fun next() = nextLong()
 
     override fun remove() = throw UnsupportedOperationException()
 
-    fun fetchNext(): Long? {
+    private fun fetchNext(): Boolean {
         while (source.hasNext()) {
-            val next = source.nextLong()
-            if (next >= key) {
-                return next
+            val candidate = source.nextLong()
+            if (candidate >= key) {
+                next = candidate
+                return true
             }
         }
-        return null
+        return false
     }
 }
