@@ -25,6 +25,8 @@ class PropertyContainsValueEntityIterable(txn: PersistentStoreTransaction,
                                           private val value: String,
                                           private val ignoreCase: Boolean) : PropertyRangeOrValueIterableBase(txn, entityTypeId, propertyId) {
 
+    private val matcher = SubstringMatcher(value, ignoreCase)
+
     override fun getIteratorImpl(txn: PersistentStoreTransaction): EntityIterator =
             PropertyContainsValueIterator(propertyValueIndex.iterator() as PropertyValueIterator)
 
@@ -67,7 +69,7 @@ class PropertyContainsValueEntityIterable(txn: PersistentStoreTransaction,
             }
 
             private fun isValueMatched(value: Comparable<*>?): Boolean {
-                return (value as? String)?.contains(this@PropertyContainsValueEntityIterable.value, ignoreCase) ?: false
+                return (value as? String)?.let { matcher.matches(it) } ?: false
             }
         }
     }
@@ -98,10 +100,11 @@ class PropertyContainsValueEntityIterable(txn: PersistentStoreTransaction,
 
         private fun advance() {
             nextId ?: run {
+                val matcher = matcher
                 while (index.hasNext()) {
                     nextId = index.nextId()
                     (index.currentValue() as String).let {
-                        if (it.contains(value, ignoreCase)) {
+                        if (matcher.matches(it)) {
                             currentValue = it
                             return
                         }
@@ -117,7 +120,7 @@ class PropertyContainsValueEntityIterable(txn: PersistentStoreTransaction,
         private fun getType(): EntityIterableType = EntityIterableType.ENTITIES_WITH_PROP_CONTAINING_VALUE
 
         init {
-            registerType(getType()) { txn, store, parameters ->
+            registerType(getType()) { txn, _, parameters ->
                 PropertyContainsValueEntityIterable(txn,
                         (parameters[0] as String).toInt(),
                         (parameters[1] as String).toInt(),
