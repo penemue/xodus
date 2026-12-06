@@ -29,7 +29,7 @@ internal interface NodeChildrenIterator : MutableIterator<ChildReference?> {
     fun nextInPlace()
     fun prevInPlace()
     val node: ChildReference?
-    val parentNode: NodeBase?
+    val parentNode: NodeBase
     val index: Int
-    val key: ByteIterable?
+    val key: ByteIterable
 }

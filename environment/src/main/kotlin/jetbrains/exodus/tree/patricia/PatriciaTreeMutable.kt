@@ -438,9 +438,10 @@ internal class PatriciaTreeMutable(
                     while (true) {
                         if (iteratorsMatch) {
                             while (source.isValidPos && actual.isValidPos) {
-                                val sourceChild = source.currentChild
+                                val sourceChild = checkNotNull(source.currentChild) { "No source child" }
                                 val sourceByte = sourceChild.firstByte.toInt() and 0xff
-                                val actualByte = actual.currentChild.firstByte.toInt() and 0xff
+                                val actualChild = checkNotNull(actual.currentChild) { "No actual child" }
+                                val actualByte = actualChild.firstByte.toInt() and 0xff
                                 if (sourceByte < actualByte) {
                                     source.moveRight()
                                 } else if (sourceByte > actualByte) {
@@ -482,7 +483,7 @@ internal class PatriciaTreeMutable(
             dive_deeper@
             while (true) {
                 while (actual.isValidPos) {
-                    val actualChild = actual.currentChild
+                    val actualChild = checkNotNull(actual.currentChild) { "No actual child" }
                     val suffixAddress = actualChild.suffixAddress
                     if (source.isAddressReclaimable(suffixAddress)) {
                         actual.moveDown()
