@@ -78,6 +78,46 @@ class ComparableSetBindingTest {
     fun testCaseInsensitive() {
         Assert.assertEquals(0, comparableSetOf("xodus").compareTo(comparableSetOf("Xodus")))
     }
+
+    @Test
+    fun caseInsensitiveItems() {
+        val set = comparableSetOf("Java")
+        Assert.assertFalse(set.addItem("java"))
+        Assert.assertEquals(1, set.size())
+        Assert.assertTrue(set.containsItem("JAVA"))
+        Assert.assertEquals(listOf("Java"), set.copyThroughEntry().toList())
+    }
+
+    @Test
+    fun minus() {
+        val set = comparableSetOf(1, 2, 3, 4)
+        Assert.assertEquals(comparableSetOf(1, 3), set.minus(comparableSetOf(2, 4, 5)))
+        Assert.assertTrue(set.minus(set).isEmpty)
+        Assert.assertSame(set, set.minus(null))
+        Assert.assertEquals(comparableSetOf("b"), comparableSetOf("A", "b").minus(comparableSetOf("a")))
+    }
+
+    @Test
+    fun compareTo() {
+        val prefix = comparableSetOf(1, 2)
+        val longer = comparableSetOf(1, 2, 3)
+        val greaterItem = comparableSetOf(1, 3)
+        Assert.assertTrue(prefix < longer)
+        Assert.assertTrue(longer > prefix)
+        Assert.assertTrue(greaterItem > longer)
+        Assert.assertTrue(longer < greaterItem)
+        Assert.assertEquals(0, longer.compareTo(comparableSetOf(3, 2, 1)))
+    }
+
+    @Test
+    fun minimumAndMaximum() {
+        val numbers = comparableSetOf(5, -12345, 987)
+        Assert.assertEquals(-12345, numbers.minimum)
+        Assert.assertEquals(987, numbers.maximum)
+        val strings = comparableSetOf("b", "A", "c")
+        Assert.assertEquals("A", strings.minimum)
+        Assert.assertEquals("c", strings.maximum)
+    }
 }
 
 private fun <T : Comparable<T>> comparableSetOf(vararg items: T): ComparableSet<T> =
