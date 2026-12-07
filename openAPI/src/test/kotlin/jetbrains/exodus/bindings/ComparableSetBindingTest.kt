@@ -89,6 +89,21 @@ class ComparableSetBindingTest {
     }
 
     @Test
+    fun equalSetsOfStringsHaveEqualHashCodes() {
+        val set = comparableSetOf("xodus", "Java", "ß", "𐐀")
+        val other = comparableSetOf("XODUS", "java", "ẞ", "𐐨")
+        Assert.assertEquals(set, other)
+        Assert.assertEquals(set.hashCode(), other.hashCode())
+        Assert.assertTrue(other in hashSetOf(set))
+    }
+
+    @Test
+    fun notEqualToOtherTypes() {
+        Assert.assertNotEquals(comparableSetOf("xodus"), "xodus")
+        Assert.assertNotEquals(comparableSetOf(1), comparableSetOf("1"))
+    }
+
+    @Test
     fun minus() {
         val set = comparableSetOf(1, 2, 3, 4)
         Assert.assertEquals(comparableSetOf(1, 3), set.minus(comparableSetOf(2, 4, 5)))

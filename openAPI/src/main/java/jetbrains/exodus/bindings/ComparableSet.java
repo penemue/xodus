@@ -133,15 +133,18 @@ public class ComparableSet<T extends Comparable<T>> implements Comparable<Compar
         return set.toArray((T[]) new Comparable[size()]);
     }
 
-    @SuppressWarnings("EqualsWhichDoesntCheckParameterClass")
     @Override
     public boolean equals(Object o) {
-        return o != null && set.equals(((ComparableSet<?>) o).set);
+        return o instanceof ComparableSet && set.equals(((ComparableSet<?>) o).set);
     }
 
     @Override
     public int hashCode() {
-        return set.hashCode();
+        int result = 0;
+        for (final T item : set) {
+            result += item instanceof String ? caseInsensitiveHashCode((String) item) : item.hashCode();
+        }
+        return result;
     }
 
     @Override
@@ -163,6 +166,16 @@ public class ComparableSet<T extends Comparable<T>> implements Comparable<Compar
     @Override
     public Iterator<T> iterator() {
         return set.iterator();
+    }
+
+    private static int caseInsensitiveHashCode(@NotNull final String s) {
+        int result = 0;
+        for (int i = 0; i < s.length(); ) {
+            final int codePoint = s.codePointAt(i);
+            result = 31 * result + Character.toLowerCase(Character.toUpperCase(codePoint));
+            i += Character.charCount(codePoint);
+        }
+        return result;
     }
 
     public interface Consumer<T extends Comparable<T>> {
