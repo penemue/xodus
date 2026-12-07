@@ -74,7 +74,7 @@ tasks.test {
 }
 
 // tests for most of the modules run with database encryption turned on
-if (project.name !in setOf("benchmarks", "compress", "crypto", "openAPI", "samples", "utils")) {
+if (project.name !in setOf("benchmarks", "compress", "crypto", "openAPI", "utils")) {
     tasks.test {
         systemProperty("exodus.cipherId", "jetbrains.exodus.crypto.streamciphers.JBChaChaStreamCipherProvider")
         systemProperty("exodus.cipherKey", "000102030405060708090a0b0c0d0e0f000102030405060708090a0b0c0d0e0f")
